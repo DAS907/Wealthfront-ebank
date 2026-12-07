@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Wealthfront-mobile | Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #f1f5f9; }
+        .sidebar-link.active { background: #10b981; color: white; }
+        .sidebar-link:hover:not(.active) { background: #e2e8f0; }
+        .chat-messages { max-height: 300px; overflow-y: auto; }
+        .request-card { transition: all 0.2s; }
+        .request-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .custom-logo-svg { transition: transform 0.2s ease; }
+        .custom-logo-svg:hover { transform: scale(1.02); }
+        .attachment-img { max-width: 150px; max-height: 100px; border-radius: 0.5rem; cursor: pointer; }
+        .attachment-file { background: #eef2ff; padding: 4px 8px; border-radius: 12px; font-size: 0.7rem; display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+        .profile-pic-thumb { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+    <div id="toastContainer" class="fixed top-5 right-5 z-[10000] space-y-2"></div>
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white shadow-md flex flex-col">
+            <div class="p-4 border-b">
+                <div class="flex items-center gap-2">
+                    <div class="custom-logo-svg w-8 h-8">
+                        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                            <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs>
+                            <circle cx="20" cy="20" r="20" fill="url(#logoGrad)"/>
+                            <ellipse cx="20" cy="20" rx="8" ry="12" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9"/>
+                            <ellipse cx="20" cy="20" rx="12" ry="8" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9"/>
+                            <line x1="20" y1="8" x2="20" y2="32" stroke="white" stroke-width="1.2" stroke-opacity="0.7"/>
+                            <line x1="8" y1="20" x2="32" y2="20" stroke="white" stroke-width="1.2" stroke-opacity="0.7"/>
+                            <rect x="15" y="17" width="10" height="8" rx="1" fill="white" fill-opacity="0.95"/>
+                            <rect x="18" y="12" width="4" height="5" fill="white" fill-opacity="0.95"/>
+                            <line x1="17" y1="18" x2="17" y2="24" stroke="#064E3B" stroke-width="0.8"/>
+                            <line x1="23" y1="18" x2="23" y2="24" stroke="#064E3B" stroke-width="0.8"/>
+                            <line x1="20" y1="18" x2="20" y2="24" stroke="#064E3B" stroke-width="0.8"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-gray-800">Wealthfront<span class="text-emerald-600">-mobile</span><br><span class="text-xs text-gray-500">Admin</span></span>
+                </div>
+            </div>
+            <nav class="flex-1 p-3 space-y-1">
+                <a href="#" data-section="dashboard" class="sidebar-link active flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition"><i class="fas fa-tachometer-alt w-5"></i> Dashboard</a>
+                <a href="#" data-section="users" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition"><i class="fas fa-users w-5"></i> Users</a>
+                <a href="#" data-section="kyc" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition"><i class="fas fa-id-card w-5"></i> KYC Requests</a>
+                <a href="#" data-section="cards" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition"><i class="fas fa-credit-card w-5"></i> Card Applications</a>
+                <a href="#" data-section="loans" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition"><i class="fas fa-hand-holding-usd w-5"></i> Loan Requests</a>
+                <a href="#" data-section="investments" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition"><i class="fas fa-chart-line w-5"></i> Investments</a>
+                <a href="#" data-section="withdrawals" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition"><i class="fas fa-download w-5"></i> Withdrawals</a>
+                <a href="#" data-section="settings" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition"><i class="fas fa-cog w-5"></i> Settings</a>
+            </nav>
+            <div class="p-4 border-t text-xs text-gray-400">Logged in as Admin</div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-6">
+            <div id="dashboardSection">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-5 mb-6">
+                    <div class="bg-white rounded-xl shadow-sm p-4 border"><h3 class="text-gray-500 text-sm">Total Users</h3><p class="text-2xl font-bold" id="totalUsers">0</p></div>
+                    <div class="bg-white rounded-xl shadow-sm p-4 border"><h3 class="text-gray-500 text-sm">KYC Pending</h3><p class="text-2xl font-bold" id="kycPending">0</p></div>
+                    <div class="bg-white rounded-xl shadow-sm p-4 border"><h3 class="text-gray-500 text-sm">Card Apps Pending</h3><p class="text-2xl font-bold" id="cardPending">0</p></div>
+                    <div class="bg-white rounded-xl shadow-sm p-4 border"><h3 class="text-gray-500 text-sm">Loan Apps Pending</h3><p class="text-2xl font-bold" id="loanPending">0</p></div>
+                    <div class="bg-white rounded-xl shadow-sm p-4 border"><h3 class="text-gray-500 text-sm">Withdrawals Pending</h3><p class="text-2xl font-bold" id="withdrawalPending">0</p></div>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border p-5">
+                    <h2 class="font-bold text-lg mb-4">Recent Activity</h2>
+                    <div id="recentActivity" class="space-y-2 max-h-96 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <div id="usersSection" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm border p-5">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="font-bold text-lg">All Users</h2>
+                        <input type="text" id="searchUserInput" placeholder="Search by name, email, account #..." class="border rounded-lg px-3 py-1 text-sm w-64">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50"><tr><th class="p-2 text-left">Photo</th><th class="p-2 text-left">Name</th><th class="p-2 text-left">Email</th><th class="p-2 text-left">Password</th><th class="p-2 text-left">Balance</th><th class="p-2 text-left">Level</th><th class="p-2 text-left">Account #</th><th class="p-2 text-left">Actions</th></tr></thead>
+                            <tbody id="userTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="userDetailModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+                    <div class="bg-white rounded-2xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto p-6">
+                        <div id="userDetailContent"></div>
+                        <div class="mt-4 flex justify-end"><button id="closeUserModal" class="bg-gray-200 px-4 py-2 rounded-lg">Close</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="kycSection" class="hidden bg-white rounded-xl shadow-sm border p-5"><h2 class="font-bold text-lg mb-4">KYC Requests</h2><div id="kycRequestsList"></div></div>
+            <div id="cardsSection" class="hidden bg-white rounded-xl shadow-sm border p-5"><h2 class="font-bold text-lg mb-4">Card Applications</h2><div id="cardAppsList"></div></div>
+            <div id="loansSection" class="hidden bg-white rounded-xl shadow-sm border p-5"><h2 class="font-bold text-lg mb-4">Loan Applications</h2><div id="loanAppsList"></div></div>
+            <div id="investmentsSection" class="hidden bg-white rounded-xl shadow-sm border p-5"><h2 class="font-bold text-lg mb-4">Investment Requests</h2><div id="investmentsList"></div></div>
+            <div id="withdrawalsSection" class="hidden bg-white rounded-xl shadow-sm border p-5"><h2 class="font-bold text-lg mb-4">Withdrawal Requests</h2><div id="withdrawalsList"></div></div>
+            <div id="settingsSection" class="hidden bg-white rounded-xl shadow-sm border p-5"><h3 class="font-bold">Admin Settings</h3><p class="text-gray-500">Coming soon</p></div>
+        </main>
+
+        <!-- Chat Panel -->
+        <div class="w-96 bg-white shadow-lg border-l flex flex-col">
+            <div class="p-3 border-b bg-emerald-600 text-white font-semibold flex justify-between items-center">
+                <span><i class="fas fa-comments mr-2"></i> Chat with Users</span>
+                <label for="adminFileInput" class="cursor-pointer text-white hover:text-gray-200"><i class="fas fa-paperclip"></i></label>
+                <input type="file" id="adminFileInput" accept="image/*,application/pdf,text/plain,.doc,.docx,.xls,.xlsx" class="hidden" multiple>
+            </div>
+            <div class="p-2 border-b">
+                <select id="chatUserSelect" class="w-full border rounded-lg p-2 text-sm"></select>
+            </div>
+            <div id="adminChatMessages" class="flex-1 chat-messages p-3 space-y-2 overflow-y-auto bg-gray-50"></div>
+            <div class="p-3 border-t flex flex-col gap-2">
+                <div id="adminAttachmentPreview" class="text-xs text-gray-500 hidden"></div>
+                <div class="flex gap-2">
+                    <input type="text" id="adminChatInput" placeholder="Type message..." class="flex-1 border rounded-lg px-3 py-2 text-sm">
+                    <button id="adminChatSendBtn" class="bg-emerald-600 text-white px-4 rounded-lg">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // -------------------- FIREBASE CONFIG --------------------
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyhJXJO3Ir7-sttb_pippKmlx8sN0TOpA",
+            authDomain: "nexabank-472c3.firebaseapp.com",
+            projectId: "nexabank-472c3",
+            storageBucket: "nexabank-472c3.firebasestorage.app",
+            messagingSenderId: "401793559266",
+            appId: "1:401793559266:web:66dec81ac33fd731ea4cbb"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const ADMIN_ID = 'admin';
+
+        // -------------------- ALL CURRENCIES --------------------
+        const allCurrencies = [
+            "USD","EUR","GBP","JPY","CNY","AUD","CAD","CHF","HKD","SGD",
+            "SEK","NOK","DKK","PLN","INR","RUB","ZAR","TRY","BRL","MXN",
+            "KRW","IDR","MYR","PHP","THB","VND","AED","SAR","ILS","KWD",
+            "QAR","OMR","BHD","JOD","EGP","NGN","KES","GHS","TZS","UGX",
+            "ZMW","MAD","DZD","TND","LYD","SDG","MUR","SCR","ETB","XOF",
+            "XAF","BWP","NAD","SZL","LSL","ZWL","PKR","BDT","LKR","NPR",
+            "MVR","AFN","KZT","UZS","TMT","GEL","AZN","AMD","BYN","MDL",
+            "UAH","RON","BGN","HRK","RSD","MKD","ALL","ISK","CZK","HUF",
+            "FJD","PGK","SBD","VUV","WST","TOP","NZD","XPF","CUP","DOP",
+            "HTG","JMD","TTD","BBD","BSD","BZD","KYD","ANG","AWG","GYD",
+            "SRD","BOB","CLP","COP","PEN","UYU","PYG","ARS","VES","CRC",
+            "NIO","PAB","SVC","GTQ","HNL","MZN","AOA","CVE","STN","GMD",
+            "SLL","LRD","GNF","BIF","RWF","MWK","MGA","SOS","DJF","ERN",
+            "SSP","MRU","KMF","YER","IQD","SYP","LBP","JEP","GGP","IMP",
+            "GIP","FKP","SHP","KPW","MNT","LAK","MMK","BND","KHR","MOP",
+            "TWD","CNH","BTN","CDF","ZMK","SRG","SLE"
+        ].sort();
+
+        // -------------------- STATE --------------------
+        let users = [];
+        let selectedUserId = null;
+        let chatUnsubscribe = null;
+        let pendingChatFiles = [];
+
+        // -------------------- TOAST --------------------
+        function showToast(msg, type='success') {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-5 right-5 bg-white shadow-lg rounded-xl px-4 py-3 border-l-4 ${type==='success'?'border-emerald-500':'border-red-500'} z-[10000] flex items-center gap-2`;
+            toast.innerHTML = `<i class="fas ${type==='success'?'fa-check-circle text-emerald-500':'fa-exclamation-circle text-red-500'}"></i><span class="text-sm">${msg}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(()=>toast.remove(),4000);
+        }
+
+        // -------------------- HELPERS --------------------
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+            });
+        }
+
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+
+        async function addTransaction(userId, desc, amount, currency) {
+            await db.collection('transactions').add({
+                userId, type: desc, amount, currency: currency || 'USD', date: new Date().toISOString()
+            });
+        }
+
+        // -------------------- LOAD DASHBOARD STATS --------------------
+        async function loadDashboardStats() {
+            try {
+                const usersSnap = await db.collection('users').get();
+                document.getElementById('totalUsers').innerText = usersSnap.size;
+                const kycSnap = await db.collection('kyc_submissions').where('status', '==', 'pending').get();
+                document.getElementById('kycPending').innerText = kycSnap.size;
+                const cardSnap = await db.collection('card_apps').where('status', '==', 'pending').get();
+                document.getElementById('cardPending').innerText = cardSnap.size;
+                const loanSnap = await db.collection('loans').where('status', '==', 'pending').get();
+                document.getElementById('loanPending').innerText = loanSnap.size;
+                const withdrawalSnap = await db.collection('withdrawals').where('status', '==', 'pending').get();
+                document.getElementById('withdrawalPending').innerText = withdrawalSnap.size;
+            } catch (e) { console.error('Stats error:', e); }
+        }
+
+        // -------------------- LOAD USERS --------------------
+        async function loadUsers() {
+            try {
+                const snap = await db.collection('users').get();
+                users = [];
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    data.id = doc.id;
+                    users.push(data);
+                });
+                renderUserTable(users);
+                renderChatUserSelect();
+            } catch (e) { console.error('Load users error:', e); }
+        }
+
+        function renderUserTable(userList) {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = userList.map(u => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-2">${u.profilePhoto ? `<img src="${u.profilePhoto}" class="profile-pic-thumb" alt="profile">` : '<i class="fas fa-user-circle text-2xl text-gray-400"></i>'}</td>
+                    <td class="p-2">${escapeHtml(u.name)}<div class="text-xs text-gray-400">${u.accountNumber || 'N/A'}</div></td>
+                    <td class="p-2">${escapeHtml(u.email)}</td>
+                    <td class="p-2 font-mono text-xs">${escapeHtml(u.password) || 'N/A'}</td>
+                    <td class="p-2">${u.currency || 'USD'} ${u.balance?.toLocaleString() || 0}</td>
+                    <td class="p-2">Level ${u.level || 1}</td>
+                    <td class="p-2">${u.accountNumber || 'N/A'}</td>
+                    <td class="p-2"><button onclick="openUserDetail('${u.id}')" class="text-emerald-600 hover:underline text-sm">View/Edit</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // -------------------- USER DETAIL MODAL --------------------
+        window.openUserDetail = async (userId) => {
+            selectedUserId = userId;
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            // Load card application for this user
+            const cardSnap = await db.collection('card_apps').where('userId', '==', userId).get();
+            let userCard = null;
+            cardSnap.forEach(doc => { userCard = doc.data(); });
+            const currencyOptions = allCurrencies.map(code => `<option value="${code}" ${user.currency === code ? 'selected' : ''}>${code}</option>`).join('');
+            const profilePicHtml = user.profilePhoto ? `<img src="${user.profilePhoto}" class="w-20 h-20 rounded-full object-cover border-2 border-emerald-500" alt="profile">` : '<i class="fas fa-user-circle text-6xl text-gray-300"></i>';
+            const html = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center gap-4">
+                            ${profilePicHtml}
+                            <div><h3 class="text-xl font-bold">${escapeHtml(user.name)}</h3><p class="text-gray-500">${escapeHtml(user.email)}</p></div>
+                        </div>
+                        <div class="flex gap-2"><button onclick="sendMoney('${userId}')" class="bg-emerald-600 text-white px-3 py-1 rounded text-sm">Send Money</button><button onclick="removeMoney('${userId}')" class="bg-red-500 text-white px-3 py-1 rounded text-sm">Remove Money</button><button onclick="generateCustomTransaction('${userId}')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">Add TX</button></div>
+                    </div>
+                    <p><strong>Password:</strong> <span class="font-mono">${escapeHtml(user.password)}</span></p>
+                    <p>Balance: <strong>${user.currency || 'USD'} ${user.balance?.toLocaleString() || 0}</strong> | Level: ${user.level || 1} | Account: ${user.accountNumber || 'N/A'}</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div><label class="font-medium">Change Currency & Convert</label><select id="currencySelect" class="border rounded p-1 w-full">${currencyOptions}</select><button onclick="changeCurrency('${userId}')" class="mt-1 bg-gray-200 px-3 py-1 rounded text-sm w-full">Convert</button></div>
+                        <div><label class="font-medium">Increase Level (max 3)</label><button onclick="increaseLevel('${userId}')" class="mt-1 bg-amber-600 text-white px-3 py-1 rounded text-sm w-full" ${user.level >= 3 ? 'disabled' : ''}>Level Up</button></div>
+                    </div>
+                    <div><label class="font-medium">VAT Code (for withdrawals)</label><div class="flex gap-2"><input type="text" id="vatCodeInput" value="${user.vatCode || ''}" class="border rounded p-1 flex-1"><button onclick="updateVatCode('${userId}')" class="bg-amber-600 text-white px-3 py-1 rounded">Set</button><button onclick="generateRandomVatCode('${userId}')" class="bg-gray-600 text-white px-3 py-1 rounded">Random</button></div><p class="text-xs text-gray-400">User must enter this code to withdraw.</p></div>
+                    <div><label class="font-medium">BVT Code (withdrawal verification)</label><div class="flex gap-2"><input type="text" id="bvtCodeInput" value="${user.bvtCode || ''}" class="border rounded p-1 flex-1"><button onclick="updateBvtCode('${userId}')" class="bg-blue-600 text-white px-3 py-1 rounded">Set</button><button onclick="generateRandomBvtCode('${userId}')" class="bg-gray-600 text-white px-3 py-1 rounded">Random</button></div><p class="text-xs text-gray-400">User must enter this code to complete withdrawal. Status: ${user.bvtVerified ? '<span class="text-green-600">Verified</span>' : '<span class="text-red-600">Not verified</span>'}</p></div>
+                    ${userCard ? `<div class="border-t pt-2"><h4 class="font-semibold">Card Application</h4><p>Cardholder: ${escapeHtml(userCard.cardholderName)}</p><p>Card #: ${userCard.cardNumber}</p><p>Expiry: ${userCard.expiryDate}</p><p>Type: ${userCard.cardType}</p><p>Status: ${userCard.status}</p><div class="flex gap-2"><button onclick="approveCardApp('${userId}')" class="bg-green-600 text-white px-3 py-1 rounded">Approve</button><button onclick="rejectCardApp('${userId}')" class="bg-red-600 text-white px-3 py-1 rounded">Reject</button></div></div>` : '<p class="text-gray-400">No card application</p>'}
+                    <div class="border-t pt-2"><h4 class="font-semibold">Withdrawal Codes</h4><div id="codesList"></div></div>
+                </div>
+            `;
+            document.getElementById('userDetailContent').innerHTML = html;
+            // Load withdrawal codes
+            const codesSnap = await db.collection('withdrawal_codes').where('userId', '==', userId).get();
+            const codesList = document.getElementById('codesList');
+            if (codesSnap.empty) {
+                codesList.innerHTML = 'No codes generated yet';
+            } else {
+                let htmlCodes = '';
+                codesSnap.forEach(doc => {
+                    const c = doc.data();
+                    htmlCodes += `<div>${c.code} - $${c.amount} (${new Date(c.date).toLocaleString()})</div>`;
+                });
+                codesList.innerHTML = htmlCodes;
+            }
+            document.getElementById('userDetailModal').classList.remove('hidden');
+        };
+        document.getElementById('closeUserModal').onclick = () => document.getElementById('userDetailModal').classList.add('hidden');
+
+        // -------------------- ADMIN ACTIONS (Firestore) --------------------
+        window.sendMoney = async (userId) => {
+            const amt = parseFloat(prompt('Amount to add:'));
+            if (isNaN(amt) || amt <= 0) return;
+            const desc = prompt('Transaction description:', 'Admin Credit');
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            const newBalance = (user.balance || 0) + amt;
+            await db.collection('users').doc(userId).update({ balance: newBalance });
+            await addTransaction(userId, desc || 'Admin Credit', amt, user.currency);
+            showToast(`Added ${user.currency} ${amt}`);
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.removeMoney = async (userId) => {
+            const amt = parseFloat(prompt('Amount to remove:'));
+            if (isNaN(amt) || amt <= 0) return;
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            if (user.balance < amt) { showToast('Insufficient balance', 'error'); return; }
+            const desc = prompt('Transaction description:', 'Admin Debit');
+            const newBalance = user.balance - amt;
+            await db.collection('users').doc(userId).update({ balance: newBalance });
+            await addTransaction(userId, desc || 'Admin Debit', -amt, user.currency);
+            showToast(`Removed ${user.currency} ${amt}`);
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.generateCustomTransaction = async (userId) => {
+            const desc = prompt('Description:');
+            if (!desc) return;
+            const amt = parseFloat(prompt('Amount (+ credit, - debit):'));
+            if (isNaN(amt)) return;
+            const user = users.find(u => u.id === userId);
+            const newBalance = (user.balance || 0) + amt;
+            await db.collection('users').doc(userId).update({ balance: newBalance });
+            await addTransaction(userId, desc, amt, user.currency);
+            showToast(`Transaction added. New balance: ${user.balance.toFixed(2)}`);
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.increaseLevel = async (userId) => {
+            const user = users.find(u => u.id === userId);
+            if (user.level >= 3) { showToast('Max level reached', 'error'); return; }
+            const newLevel = (user.level || 1) + 1;
+            await db.collection('users').doc(userId).update({ level: newLevel });
+            await addTransaction(userId, `Level upgraded to ${newLevel}`, 0, user.currency);
+            showToast(`Level upgraded to ${newLevel}`);
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.updateVatCode = async (userId) => {
+            const code = document.getElementById('vatCodeInput').value.trim();
+            if (!code) { showToast('Enter VAT code', 'error'); return; }
+            await db.collection('users').doc(userId).update({ vatCode: code });
+            await addTransaction(userId, `VAT code set to ${code}`, 0, users.find(u=>u.id===userId)?.currency);
+            showToast('VAT code updated');
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.generateRandomVatCode = async (userId) => {
+            const code = 'VAT-' + Math.floor(100000 + Math.random() * 900000);
+            await db.collection('users').doc(userId).update({ vatCode: code });
+            const user = users.find(u=>u.id===userId);
+            await addTransaction(userId, `VAT code generated: ${code}`, 0, user?.currency);
+            showToast(`VAT code: ${code}`);
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.updateBvtCode = async (userId) => {
+            const code = document.getElementById('bvtCodeInput').value.trim();
+            if (!code) { showToast('Enter BVT Code', 'error'); return; }
+            await db.collection('users').doc(userId).update({ bvtCode: code, bvtVerified: false });
+            const user = users.find(u=>u.id===userId);
+            await addTransaction(userId, `BVT Code set to ${code}`, 0, user?.currency);
+            showToast('BVT Code updated');
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.generateRandomBvtCode = async (userId) => {
+            const code = 'BVT-' + Math.floor(100000 + Math.random() * 900000);
+            await db.collection('users').doc(userId).update({ bvtCode: code, bvtVerified: false });
+            const user = users.find(u=>u.id===userId);
+            await addTransaction(userId, `BVT Code generated: ${code}`, 0, user?.currency);
+            showToast(`BVT Code: ${code}`);
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.changeCurrency = async (userId) => {
+            const newCurr = document.getElementById('currencySelect').value;
+            const user = users.find(u => u.id === userId);
+            const oldCurr = user.currency || 'USD';
+            const oldBal = user.balance;
+            const newBal = parseFloat(prompt(`Convert ${oldCurr} ${oldBal} to ${newCurr}. Enter new balance amount:`, oldBal));
+            if (isNaN(newBal)) return;
+            await db.collection('users').doc(userId).update({ currency: newCurr, balance: newBal });
+            await addTransaction(userId, `Currency conversion from ${oldCurr} to ${newCurr}`, 0, newCurr);
+            showToast(`Currency changed to ${newCurr}, balance ${newCurr} ${newBal}`);
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.approveCardApp = async (userId) => {
+            const snap = await db.collection('card_apps').where('userId', '==', userId).get();
+            snap.forEach(async doc => {
+                await db.collection('card_apps').doc(doc.id).update({ status: 'approved' });
+            });
+            showToast('Card approved');
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.rejectCardApp = async (userId) => {
+            const snap = await db.collection('card_apps').where('userId', '==', userId).get();
+            snap.forEach(async doc => {
+                await db.collection('card_apps').doc(doc.id).update({ status: 'rejected' });
+            });
+            showToast('Card rejected');
+            loadUsers();
+            openUserDetail(userId);
+        };
+        window.sendLoan = async (userId) => {
+            const amt = parseFloat(prompt('Loan amount to send:'));
+            if (isNaN(amt) || amt <= 0) return;
+            const user = users.find(u => u.id === userId);
+            const newBalance = (user.balance || 0) + amt;
+            await db.collection('users').doc(userId).update({ balance: newBalance });
+            await addTransaction(userId, 'Loan Disbursement', amt, user.currency);
+            await db.collection('loans').add({ userId, amount: amt, status: 'approved', date: new Date().toISOString() });
+            showToast(`Loan of ${user.currency} ${amt} sent`);
+            loadUsers();
+            openUserDetail(userId);
+        };
+
+        // -------------------- RENDER LISTS (KYC, Cards, Loans, Investments, Withdrawals) --------------------
+        async function renderKYCList() {
+            const container = document.getElementById('kycRequestsList');
+            const snap = await db.collection('kyc_submissions').where('status', '==', 'pending').get();
+            if (snap.empty) { container.innerHTML = '<div class="text-gray-400">No pending KYC requests</div>'; return; }
+            let html = '';
+            snap.forEach(doc => {
+                const k = doc.data();
+                html += `
+                    <div class="border rounded-xl p-4 request-card">
+                        <div class="flex justify-between"><div><h3 class="font-bold">${escapeHtml(k.userName)}</h3><p class="text-sm">${escapeHtml(k.userEmail)}</p></div><div class="flex gap-2"><button onclick="approveKYC('${doc.id}')" class="bg-green-600 text-white px-3 py-1 rounded text-sm">Approve</button><button onclick="rejectKYC('${doc.id}')" class="bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</button></div></div>
+                        <div class="grid grid-cols-2 gap-2 mt-2 text-sm"><span class="font-medium">ID Type:</span><span>${k.idType}</span><span class="font-medium">ID Number:</span><span>${k.idNumber}</span><span class="font-medium">Address:</span><span>${k.address.substring(0,60)}</span></div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        window.approveKYC = async (id) => {
+            await db.collection('kyc_submissions').doc(id).update({ status: 'approved' });
+            const doc = await db.collection('kyc_submissions').doc(id).get();
+            const data = doc.data();
+            await db.collection('users').doc(data.userId).update({ kycStatus: 'approved' });
+            showToast('KYC approved');
+            renderKYCList();
+        };
+        window.rejectKYC = async (id) => {
+            await db.collection('kyc_submissions').doc(id).update({ status: 'rejected' });
+            const doc = await db.collection('kyc_submissions').doc(id).get();
+            const data = doc.data();
+            await db.collection('users').doc(data.userId).update({ kycStatus: 'rejected' });
+            showToast('KYC rejected');
+            renderKYCList();
+        };
+
+        async function renderCardAppsList() {
+            const container = document.getElementById('cardAppsList');
+            const snap = await db.collection('card_apps').where('status', '==', 'pending').get();
+            if (snap.empty) { container.innerHTML = '<div class="text-gray-400">No pending card applications</div>'; return; }
+            let html = '';
+            snap.forEach(doc => {
+                const c = doc.data();
+                html += `
+                    <div class="border rounded-xl p-4 request-card">
+                        <div class="flex justify-between"><div><h3 class="font-bold">${escapeHtml(c.userName)}</h3><p class="text-sm">${escapeHtml(c.cardholderName)} - ${c.cardNumber}</p><p class="text-xs">Type: ${c.cardType} | Expiry: ${c.expiryDate}</p></div><div class="flex gap-2"><button onclick="approveCardAppById('${doc.id}')" class="bg-green-600 text-white px-3 py-1 rounded text-sm">Approve</button><button onclick="rejectCardAppById('${doc.id}')" class="bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</button></div></div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        window.approveCardAppById = async (id) => {
+            await db.collection('card_apps').doc(id).update({ status: 'approved' });
+            showToast('Card approved');
+            renderCardAppsList();
+        };
+        window.rejectCardAppById = async (id) => {
+            await db.collection('card_apps').doc(id).update({ status: 'rejected' });
+            showToast('Card rejected');
+            renderCardAppsList();
+        };
+
+        async function renderLoanAppsList() {
+            const container = document.getElementById('loanAppsList');
+            const snap = await db.collection('loans').where('status', '==', 'pending').get();
+            if (snap.empty) { container.innerHTML = '<div class="text-gray-400">No pending loan applications</div>'; return; }
+            let html = '';
+            snap.forEach(doc => {
+                const l = doc.data();
+                html += `
+                    <div class="border rounded-xl p-4 request-card">
+                        <div class="flex justify-between"><div><h3 class="font-bold">${escapeHtml(l.userName)}</h3><p class="text-sm">$${l.amount.toLocaleString()} for ${l.termMonths} months</p></div><div class="flex gap-2"><button onclick="approveLoanById('${doc.id}')" class="bg-green-600 text-white px-3 py-1 rounded text-sm">Approve</button><button onclick="rejectLoanById('${doc.id}')" class="bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</button></div></div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        window.approveLoanById = async (id) => {
+            const doc = await db.collection('loans').doc(id).get();
+            const data = doc.data();
+            await db.collection('loans').doc(id).update({ status: 'approved' });
+            const userSnap = await db.collection('users').doc(data.userId).get();
+            const user = userSnap.data();
+            const newBalance = (user.balance || 0) + data.amount;
+            await db.collection('users').doc(data.userId).update({ balance: newBalance });
+            await addTransaction(data.userId, `Loan approved - ${data.currency || 'USD'} ${data.amount}`, data.amount, data.currency);
+            showToast('Loan approved and funds added');
+            renderLoanAppsList();
+        };
+        window.rejectLoanById = async (id) => {
+            await db.collection('loans').doc(id).update({ status: 'rejected' });
+            showToast('Loan rejected');
+            renderLoanAppsList();
+        };
+
+        async function renderInvestmentsList() {
+            const container = document.getElementById('investmentsList');
+            const snap = await db.collection('investments').where('status', '==', 'pending').get();
+            if (snap.empty) { container.innerHTML = '<div class="text-gray-400">No pending investment requests</div>'; return; }
+            let html = '';
+            snap.forEach(doc => {
+                const i = doc.data();
+                html += `
+                    <div class="border rounded-xl p-4 request-card">
+                        <div class="flex justify-between"><div><h3 class="font-bold">${escapeHtml(i.userName)}</h3><p class="text-sm">$${i.amount.toLocaleString()} - ${i.plan} (${i.durationMonths}m)</p></div><div class="flex gap-2"><button onclick="approveInvestmentById('${doc.id}')" class="bg-green-600 text-white px-3 py-1 rounded text-sm">Approve</button><button onclick="rejectInvestmentById('${doc.id}')" class="bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</button></div></div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        window.approveInvestmentById = async (id) => {
+            await db.collection('investments').doc(id).update({ status: 'approved' });
+            showToast('Investment approved');
+            renderInvestmentsList();
+        };
+        window.rejectInvestmentById = async (id) => {
+            await db.collection('investments').doc(id).update({ status: 'rejected' });
+            showToast('Investment rejected');
+            renderInvestmentsList();
+        };
+
+        async function renderWithdrawalsList() {
+            const container = document.getElementById('withdrawalsList');
+            const snap = await db.collection('withdrawals').where('status', '==', 'pending').get();
+            if (snap.empty) { container.innerHTML = '<div class="text-gray-400">No pending withdrawal requests</div>'; return; }
+            let html = '';
+            snap.forEach(doc => {
+                const w = doc.data();
+                html += `
+                    <div class="border rounded-xl p-4 request-card">
+                        <div class="flex justify-between"><div><h3 class="font-bold">${escapeHtml(w.userName)}</h3><p class="text-sm">${w.currency || 'USD'} ${w.amount.toLocaleString()} via ${w.method}</p><p class="text-xs">Bank: ${w.methodDetails?.bankName || w.methodDetails?.paypalEmail || w.method}</p></div><div class="flex gap-2"><button onclick="approveWithdrawalById('${doc.id}')" class="bg-green-600 text-white px-3 py-1 rounded text-sm">Approve</button><button onclick="rejectWithdrawalById('${doc.id}')" class="bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</button></div></div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        window.approveWithdrawalById = async (id) => {
+            await db.collection('withdrawals').doc(id).update({ status: 'approved' });
+            showToast('Withdrawal approved');
+            renderWithdrawalsList();
+        };
+        window.rejectWithdrawalById = async (id) => {
+            await db.collection('withdrawals').doc(id).update({ status: 'rejected' });
+            showToast('Withdrawal rejected');
+            renderWithdrawalsList();
+        };
+
+        // -------------------- RECENT ACTIVITY --------------------
+        async function renderRecentActivity() {
+            const container = document.getElementById('recentActivity');
+            const snap = await db.collection('transactions').orderBy('date', 'desc').limit(10).get();
+            if (snap.empty) { container.innerHTML = '<div class="text-gray-400">No recent activity</div>'; return; }
+            let html = '';
+            snap.forEach(doc => {
+                const t = doc.data();
+                const user = users.find(u => u.id === t.userId);
+                const name = user ? user.name : t.userId;
+                html += `<div class="flex justify-between text-sm border-b pb-1"><span>${escapeHtml(name)} - ${t.type}</span><span class="text-gray-400">${new Date(t.date).toLocaleString()}</span></div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // -------------------- CHAT SYSTEM (Firestore) --------------------
+        function renderChatUserSelect() {
+            const select = document.getElementById('chatUserSelect');
+            select.innerHTML = '<option value="">Select a user</option>' + users.map(u => `<option value="${u.id}">${escapeHtml(u.name)} (${escapeHtml(u.email)})</option>`).join('');
+            select.onchange = (e) => {
+                selectedUserId = e.target.value;
+                if (chatUnsubscribe) { chatUnsubscribe(); chatUnsubscribe = null; }
+                if (selectedUserId) {
+                    loadAdminChatMessages(selectedUserId);
+                } else {
+                    document.getElementById('adminChatMessages').innerHTML = '<p class="text-gray-400 text-center text-sm py-10">Select a user to start chatting</p>';
+                }
+            };
+        }
+
+        function loadAdminChatMessages(userId) {
+            if (!userId) return;
+            const q = db.collection('chat_messages')
+                .where('from', 'in', [userId, ADMIN_ID])
+                .orderBy('timestamp', 'asc');
+
+            chatUnsubscribe = q.onSnapshot((snapshot) => {
+                const msgs = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    if (data.to === userId || data.to === ADMIN_ID || data.from === userId || data.from === ADMIN_ID) {
+                        msgs.push(data);
+                    }
+                });
+                renderChatMessages(msgs);
+                // Mark unread messages from user as read
+                msgs.filter(m => m.from === userId && m.to === ADMIN_ID && !m.read).forEach(m => {
+                    db.collection('chat_messages')
+                        .where('from', '==', userId)
+                        .where('to', '==', ADMIN_ID)
+                        .where('read', '==', false)
+                        .get()
+                        .then(snap => {
+                            const batch = db.batch();
+                            snap.forEach(doc => batch.update(doc.ref, { read: true }));
+                            batch.commit();
+                        });
+                });
+            }, (error) => {
+                console.error('Chat listener error:', error);
+            });
+        }
+
+        function renderChatMessages(msgArray) {
+            const container = document.getElementById('adminChatMessages');
+            if (!msgArray || msgArray.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-center text-sm py-10">No messages yet</p>';
+                return;
+            }
+            const sorted = [...msgArray].sort((a,b) => (a.timestamp?.toMillis?.()||0) - (b.timestamp?.toMillis?.()||0));
+            let html = '';
+            sorted.forEach(msg => {
+                const isAdmin = msg.from === ADMIN_ID;
+                const time = msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleTimeString() : new Date(msg.timestamp).toLocaleTimeString();
+                let attachmentsHtml = '';
+                if (msg.attachments && msg.attachments.length) {
+                    attachmentsHtml = msg.attachments.map(att => {
+                        if (att.type && att.type.startsWith('image/')) {
+                            return `<div><img src="${att.data}" class="attachment-img" onclick="window.open('${att.data}')" alt="attachment"></div>`;
+                        } else {
+                            let icon = 'fa-file-alt';
+                            if (att.type === 'application/pdf') icon = 'fa-file-pdf';
+                            else if (att.type?.includes('word')) icon = 'fa-file-word';
+                            else if (att.type?.includes('excel')) icon = 'fa-file-excel';
+                            return `<div class="attachment-file"><i class="fas ${icon}"></i> <a href="${att.data}" download="${att.name}" class="text-blue-600 underline">${att.name}</a> (${Math.round(att.size/1024)} KB)</div>`;
+                        }
+                    }).join('');
+                }
+                html += `
+                    <div class="flex ${isAdmin ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[80%] ${isAdmin ? 'chat-message-admin' : 'chat-message-user'} px-4 py-2 shadow-sm">
+                            ${msg.content ? `<div class="text-sm break-words">${escapeHtml(msg.content)}</div>` : ''}
+                            ${attachmentsHtml}
+                            <div class="text-xs mt-1 opacity-70 ${isAdmin ? 'text-white' : 'text-gray-500'}">${time}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendAdminMessage() {
+            const input = document.getElementById('adminChatInput');
+            const text = input.value.trim();
+            if (!text && pendingChatFiles.length === 0) return;
+            if (!selectedUserId) { showToast('Select a user first', 'error'); return; }
+            const attachments = [];
+            for (let file of pendingChatFiles) {
+                if (file.size > 2 * 1024 * 1024) { showToast(`File ${file.name} too large (max 2MB)`, 'error'); return; }
+                const dataUrl = await fileToBase64(file);
+                attachments.push({ name: file.name, type: file.type, size: file.size, data: dataUrl });
+            }
+            await db.collection('chat_messages').add({
+                from: ADMIN_ID,
+                to: selectedUserId,
+                content: text,
+                attachments: attachments,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                read: false
+            });
+            input.value = '';
+            pendingChatFiles = [];
+            document.getElementById('adminAttachmentPreview').classList.add('hidden');
+            document.getElementById('adminFileInput').value = '';
+        }
+
+        // File preview for chat
+        document.getElementById('adminFileInput').addEventListener('change', () => {
+            pendingChatFiles = Array.from(document.getElementById('adminFileInput').files);
+            const previewDiv = document.getElementById('adminAttachmentPreview');
+            if (pendingChatFiles.length) {
+                let html = '<div class="flex flex-wrap gap-2 p-2 bg-gray-100 rounded-lg">';
+                pendingChatFiles.forEach(f => {
+                    html += `<span class="bg-white rounded-full px-2 py-1 text-xs flex items-center gap-1">${f.name} (${formatFileSize(f.size)}) <button class="remove-chat-file text-red-500" data-index="${pendingChatFiles.indexOf(f)}">✖</button></span>`;
+                });
+                html += '</div>';
+                previewDiv.innerHTML = html;
+                previewDiv.classList.remove('hidden');
+                document.querySelectorAll('.remove-chat-file').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const idx = parseInt(btn.dataset.index);
+                        pendingChatFiles.splice(idx, 1);
+                        if (pendingChatFiles.length === 0) previewDiv.classList.add('hidden');
+                        else {
+                            // re-render preview
+                            const evt = new Event('change');
+                            document.getElementById('adminFileInput').dispatchEvent(evt);
+                        }
+                    });
+                });
+            } else {
+                previewDiv.classList.add('hidden');
+            }
+        });
+
+        // -------------------- NAVIGATION --------------------
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                const section = link.dataset.section;
+                document.querySelectorAll('#dashboardSection, #usersSection, #kycSection, #cardsSection, #loansSection, #investmentsSection, #withdrawalsSection, #settingsSection').forEach(s => s.classList.add('hidden'));
+                if (section === 'dashboard') {
+                    document.getElementById('dashboardSection').classList.remove('hidden');
+                    loadDashboardStats();
+                    renderRecentActivity();
+                } else if (section === 'users') {
+                    document.getElementById('usersSection').classList.remove('hidden');
+                    loadUsers();
+                } else if (section === 'kyc') {
+                    document.getElementById('kycSection').classList.remove('hidden');
+                    renderKYCList();
+                } else if (section === 'cards') {
+                    document.getElementById('cardsSection').classList.remove('hidden');
+                    renderCardAppsList();
+                } else if (section === 'loans') {
+                    document.getElementById('loansSection').classList.remove('hidden');
+                    renderLoanAppsList();
+                } else if (section === 'investments') {
+                    document.getElementById('investmentsSection').classList.remove('hidden');
+                    renderInvestmentsList();
+                } else if (section === 'withdrawals') {
+                    document.getElementById('withdrawalsSection').classList.remove('hidden');
+                    renderWithdrawalsList();
+                } else if (section === 'settings') {
+                    document.getElementById('settingsSection').classList.remove('hidden');
+                }
+                if (section !== 'users') document.getElementById('userDetailModal').classList.add('hidden');
+            });
+        });
+
+        // Search users
+        document.getElementById('searchUserInput').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = users.filter(u => u.name?.toLowerCase().includes(term) || u.email?.toLowerCase().includes(term) || u.accountNumber?.includes(term));
+            renderUserTable(filtered);
+        });
+
+        // Chat send button
+        document.getElementById('adminChatSendBtn').addEventListener('click', sendAdminMessage);
+        document.getElementById('adminChatInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendAdminMessage(); });
+
+        // -------------------- INIT --------------------
+        async function init() {
+            await loadDashboardStats();
+            await loadUsers();
+            await renderRecentActivity();
+            setInterval(async () => {
+                if (document.getElementById('dashboardSection').classList.contains('hidden') === false) {
+                    await loadDashboardStats();
+                    await renderRecentActivity();
+                }
+                if (document.getElementById('usersSection').classList.contains('hidden') === false) {
+                    await loadUsers();
+                }
+            }, 10000);
+        }
+
+        init();
+    </script>
+</body>
+</html>

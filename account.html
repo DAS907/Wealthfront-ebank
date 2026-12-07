@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Wealthfront-mobile | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js">
+    </script>
+
+    <style>
+        * {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        body {
+            background: #f3f4f6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .sidebar-link:hover {
+            background: rgba(16, 185, 129, 0.1);
+            transform: translateX(4px);
+        }
+        .toast {
+            animation: slideInRight 0.3s ease-out forwards;
+        }
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        .custom-logo-svg {
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .custom-logo-svg:hover {
+            transform: scale(1.02);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+        .transactions-scroll {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        /* Mobile Menu Slide */
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            z-index: 1000;
+            background: white;
+            overflow-y: auto;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        .mobile-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .mobile-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: #0f172a;
+        }
+        body.dark-mode .bg-white {
+            background: #1e293b !important;
+        }
+        body.dark-mode .bg-gray-50 {
+            background: #0f172a !important;
+        }
+        body.dark-mode .bg-gray-100 {
+            background: #334155 !important;
+        }
+        body.dark-mode .text-gray-700,
+        body.dark-mode .text-gray-800,
+        body.dark-mode .text-gray-900 {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .text-gray-500,
+        body.dark-mode .text-gray-400 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .border-gray-200,
+        body.dark-mode .border-gray-100 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .bg-gray-200 {
+            background: #334155 !important;
+        }
+        body.dark-mode .bg-emerald-50 {
+            background: #064e3b !important;
+        }
+        body.dark-mode .text-emerald-700 {
+            color: #6ee7b7 !important;
+        }
+        body.dark-mode .bg-blue-50 {
+            background: #1e3a5f !important;
+        }
+        body.dark-mode .text-blue-800 {
+            color: #93c5fd !important;
+        }
+        body.dark-mode .shadow-sm {
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3) !important;
+        }
+        body.dark-mode .shadow-lg {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4) !important;
+        }
+        body.dark-mode .border {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .bg-amber-100 {
+            background: #78350f !important;
+        }
+        body.dark-mode .text-amber-700 {
+            color: #fcd34d !important;
+        }
+        body.dark-mode .bg-red-50 {
+            background: #7f1d1d !important;
+        }
+        body.dark-mode .text-red-500 {
+            color: #f87171 !important;
+        }
+        body.dark-mode .text-red-700 {
+            color: #fca5a5 !important;
+        }
+        body.dark-mode .mobile-menu {
+            background: #1e293b !important;
+        }
+        body.dark-mode .mobile-menu .text-gray-700 {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .mobile-menu .border-b {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .mobile-menu .bg-gray-100 {
+            background: #334155 !important;
+        }
+        body.dark-mode .mobile-menu .text-gray-600 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode #mainNav {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode #mainNav .text-gray-800 {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode #mainNav .bg-gray-100 {
+            background: #334155 !important;
+        }
+        body.dark-mode #mainNav .text-gray-700 {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .sidebar-link {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .sidebar-link:hover {
+            background: rgba(16, 185, 129, 0.15) !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .sidebar-link.active {
+            background: #10b981 !important;
+            color: white !important;
+        }
+        body.dark-mode .bg-gradient-to-r {
+            background: linear-gradient(135deg, #065f46, #0d9488) !important;
+        }
+        body.dark-mode footer {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode footer .text-gray-500 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .text-gray-400 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .bg-emerald-100 {
+            background: #064e3b !important;
+        }
+        body.dark-mode .bg-emerald-50 {
+            background: #064e3b !important;
+        }
+        body.dark-mode .text-emerald-600 {
+            color: #6ee7b7 !important;
+        }
+        body.dark-mode .text-emerald-500 {
+            color: #6ee7b7 !important;
+        }
+
+        /* Toggle Switch */
+        .toggle-checkbox:checked+.toggle-label {
+            background: #10b981;
+        }
+        .toggle-checkbox:checked+.toggle-label .toggle-dot {
+            transform: translateX(100%);
+            background: white;
+        }
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            width: 40px;
+            height: 22px;
+            background: #cbd5e1;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .toggle-dot {
+            display: block;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease, background 0.3s ease;
+            margin: 3px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        body.dark-mode .toggle-label {
+            background: #475569;
+        }
+
+        @media (max-width: 768px) {
+            .transactions-scroll {
+                max-height: 200px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+    <!-- Mobile Overlay -->
+    <div id="mobileOverlay" class="mobile-overlay"></div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu">
+        <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="custom-logo-svg w-8 h-8">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <defs><linearGradient id="logoGradMob" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10B981" /><stop offset="100%" stop-color="#059669" /></linearGradient></defs>
+                        <circle cx="20" cy="20" r="20" fill="url(#logoGradMob)" />
+                        <ellipse cx="20" cy="20" rx="8" ry="12" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9" />
+                        <ellipse cx="20" cy="20" rx="12" ry="8" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9" />
+                        <line x1="20" y1="8" x2="20" y2="32" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                        <line x1="8" y1="20" x2="32" y2="20" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                        <rect x="15" y="17" width="10" height="8" rx="1" fill="white" fill-opacity="0.95" />
+                        <rect x="18" y="12" width="4" height="5" fill="white" fill-opacity="0.95" />
+                        <line x1="17" y1="18" x2="17" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                        <line x1="23" y1="18" x2="23" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                        <line x1="20" y1="18" x2="20" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                    </svg>
+                </div>
+                <span class="font-bold text-gray-800">Wealthfront<span class="text-emerald-600">-mobile</span></span>
+            </div>
+            <button id="closeMobileMenu" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-3 space-y-1">
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-medium" data-section="overview" data-mobile-link>
+                <i class="fas fa-tachometer-alt w-5"></i> Overview
+            </a>
+            <a href="kyc.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-100 transition" data-mobile-link>
+                <i class="fas fa-id-card w-5"></i> KYC Registration
+            </a>
+            <a href="investment.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-100 transition" data-mobile-link>
+                <i class="fas fa-chart-line w-5"></i> Investment
+            </a>
+            <a href="loan.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-100 transition" data-mobile-link>
+                <i class="fas fa-hand-holding-usd w-5"></i> Loan Application
+            </a>
+            <a href="transfer.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-100 transition" data-mobile-link>
+                <i class="fas fa-exchange-alt w-5"></i> Transfer
+            </a>
+            <a href="currency.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-100 transition" data-mobile-link>
+                <i class="fas fa-arrow-right-arrow-left w-5"></i> Currency Converter
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-100 transition" data-mobile-link>
+                <i class="fas fa-cog w-5"></i> Settings
+            </a>
+            <a href="customer_chat.html" class="flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-100 transition" data-mobile-link>
+                <i class="fas fa-comment-dots w-5"></i> Live Chat
+            </a>
+        </div>
+        <div class="p-4 border-t border-gray-200 mt-auto">
+            <div class="flex items-center justify-between">
+                <span class="text-xs text-gray-500"><i class="fas fa-shield-alt text-emerald-500"></i> Secure banking</span>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-gray-400" id="mobileThemeLabel">Light</span>
+                    <input type="checkbox" id="mobileDarkToggle" class="toggle-checkbox hidden">
+                    <label for="mobileDarkToggle" class="toggle-label">
+                        <span class="toggle-dot"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-[10000] space-y-2"></div>
+
+    <!-- Top Navigation -->
+    <nav id="mainNav" class="bg-white border-b border-gray-200 fixed w-full z-30 top-0 transition-colors duration-300">
+        <div class="px-4 md:px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <!-- Burger Menu Button (mobile) -->
+                <button id="burgerMenuBtn" class="lg:hidden text-gray-700 hover:text-emerald-600 transition p-1">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div class="custom-logo-svg w-8 h-8">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10B981" /><stop offset="100%" stop-color="#059669" /></linearGradient></defs>
+                        <circle cx="20" cy="20" r="20" fill="url(#logoGrad)" />
+                        <ellipse cx="20" cy="20" rx="8" ry="12" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9" />
+                        <ellipse cx="20" cy="20" rx="12" ry="8" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9" />
+                        <line x1="20" y1="8" x2="20" y2="32" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                        <line x1="8" y1="20" x2="32" y2="20" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                        <rect x="15" y="17" width="10" height="8" rx="1" fill="white" fill-opacity="0.95" />
+                        <rect x="18" y="12" width="4" height="5" fill="white" fill-opacity="0.95" />
+                        <line x1="17" y1="18" x2="17" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                        <line x1="23" y1="18" x2="23" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                        <line x1="20" y1="18" x2="20" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                    </svg>
+                </div>
+                <span class="font-bold text-xl text-gray-800 transition-colors duration-300">Wealthfront<span class="text-emerald-600">-mobile</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 bg-gray-100 rounded-full px-3 py-1.5 transition-colors duration-300">
+                    <div id="profilePicContainer" class="w-7 h-7 rounded-full overflow-hidden bg-emerald-100 flex items-center justify-center">
+                        <i class="fas fa-user-circle text-emerald-600 text-xl"></i>
+                    </div>
+                    <span id="userNameDisplay" class="text-sm font-medium text-gray-700 transition-colors duration-300">Loading...</span>
+                </div>
+                <!-- Dark Mode Toggle (desktop) -->
+                <div class="hidden lg:flex items-center gap-2">
+                    <span class="text-xs text-gray-400" id="desktopThemeLabel">Light</span>
+                    <input type="checkbox" id="desktopDarkToggle" class="toggle-checkbox hidden">
+                    <label for="desktopDarkToggle" class="toggle-label">
+                        <span class="toggle-dot"></span>
+                    </label>
+                </div>
+                <button id="logoutBtn" class="text-sm text-red-500 hover:text-red-700 transition"><i class="fas fa-sign-out-alt"></i> <span class="hidden md:inline">Logout</span></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Layout with Sidebar -->
+    <div class="flex pt-16 flex-1">
+        <aside class="hidden md:flex w-64 flex-col fixed inset-y-0 pt-20 bg-white border-r border-gray-200 overflow-y-auto transition-colors duration-300">
+            <div class="flex-1 px-4 space-y-1">
+                <a href="#" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-lg bg-emerald-50 text-emerald-700 font-medium active" data-section="overview">
+                    <i class="fas fa-tachometer-alt w-5"></i> Overview
+                </a>
+                <a href="kyc.html" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-id-card w-5"></i> KYC Registration
+                </a>
+                <a href="investment.html" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-chart-line w-5"></i> Investment
+                </a>
+                <a href="loan.html" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-hand-holding-usd w-5"></i> Loan Application
+                </a>
+                <a href="transfer.html" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-exchange-alt w-5"></i> Transfer
+                </a>
+                <a href="currency.html" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-arrow-right-arrow-left w-5"></i> Currency Converter
+                </a>
+                <a href="settings.html" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-cog w-5"></i> Settings
+                </a>
+                <a href="customer_chat.html" class="sidebar-link flex items-center gap-3 px-3 py-2.5 text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-comment-dots w-5"></i> Live Chat
+                </a>
+            </div>
+            <div class="p-4 border-t border-gray-200 text-xs text-gray-500 transition-colors duration-300">
+                <i class="fas fa-shield-alt text-emerald-500"></i> Secure banking
+            </div>
+        </aside>
+
+        <main class="flex-1 md:ml-64 p-4 md:p-6 pt-6">
+            <div id="overviewSection">
+                <!-- Welcome Banner -->
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-5 md:p-6 text-white mb-6 shadow-lg transition-colors duration-300">
+                    <div class="flex items-center gap-4">
+                        <div id="welcomeProfilePic" class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center overflow-hidden border-2 border-white">
+                            <i class="fas fa-user-circle text-4xl text-white/80"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl md:text-3xl font-bold">Welcome back, <span id="welcomeName">Customer</span></h1>
+                            <p class="text-emerald-100 mt-1 text-sm">Manage your finances, apply for services, and track approvals.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Available Balance Card -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border md:col-span-2 transition-colors duration-300">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">Available Balance</p>
+                                <p class="text-3xl font-bold text-gray-800 mt-1 transition-colors duration-300" id="availableBalance">$0.00</p>
+                                <p class="text-xs text-gray-400 mt-1">Account #: <span id="accountNumberDisplay">Not assigned</span></p>
+                            </div>
+                            <i class="fas fa-wallet text-4xl text-emerald-600/30"></i>
+                        </div>
+                        <div class="mt-3 flex gap-3">
+                            <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full transition-colors duration-300">Level <span id="accountLevel">1</span></span>
+                            <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full transition-colors duration-300" id="currencyDisplay">USD</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Approvals & Recent Transactions -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl shadow-sm border p-5 transition-colors duration-300">
+                        <h2 class="font-bold text-gray-800 text-lg mb-3 transition-colors duration-300"><i class="fas fa-clock text-amber-500 mr-2"></i>Pending Approvals</h2>
+                        <div id="pendingRequestsList" class="space-y-2 text-sm">
+                            <div class="text-gray-400">Loading requests...</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-sm border p-5 transition-colors duration-300">
+                        <h2 class="font-bold text-gray-800 text-lg mb-3 transition-colors duration-300"><i class="fas fa-history text-emerald-500 mr-2"></i>Recent Transactions</h2>
+                        <div id="recentTransactions" class="transactions-scroll space-y-2">
+                            <div class="text-gray-400 text-sm">No transactions yet</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div class="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <a href="kyc.html" class="bg-emerald-50 text-emerald-700 p-3 rounded-xl text-center text-sm font-medium hover:bg-emerald-100 transition"><i class="fas fa-id-card block mx-auto mb-1 text-xl"></i> KYC</a>
+                    <a href="loan.html" class="bg-emerald-50 text-emerald-700 p-3 rounded-xl text-center text-sm font-medium hover:bg-emerald-100 transition"><i class="fas fa-hand-holding-usd block mx-auto mb-1 text-xl"></i> Loan</a>
+                    <a href="investment.html" class="bg-emerald-50 text-emerald-700 p-3 rounded-xl text-center text-sm font-medium hover:bg-emerald-100 transition"><i class="fas fa-chart-line block mx-auto mb-1 text-xl"></i> Invest</a>
+                    <a href="transfer.html" class="bg-emerald-50 text-emerald-700 p-3 rounded-xl text-center text-sm font-medium hover:bg-emerald-100 transition"><i class="fas fa-exchange-alt block mx-auto mb-1 text-xl"></i> Transfer</a>
+                    <a href="currency.html" class="bg-emerald-50 text-emerald-700 p-3 rounded-xl text-center text-sm font-medium hover:bg-emerald-100 transition"><i class="fas fa-arrow-right-arrow-left block mx-auto mb-1 text-xl"></i> Convert</a>
+                    <a href="settings.html" class="bg-emerald-50 text-emerald-700 p-3 rounded-xl text-center text-sm font-medium hover:bg-emerald-100 transition"><i class="fas fa-cog block mx-auto mb-1 text-xl"></i> Settings</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-6 mt-8 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-500 text-sm">
+            <p>&copy; 2025 Wealthfront-mobile. All rights reserved. Secure banking with 256-bit encryption.</p>
+            <p class="text-xs mt-1">FDIC Insured | Member FDIC | Equal Housing Lender</p>
+        </div>
+    </footer>
+
+    <script>
+        // -------------------- FIREBASE CONFIG --------------------
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyhJXJO3Ir7-sttb_pippKmlx8sN0TOpA",
+            authDomain: "nexabank-472c3.firebaseapp.com",
+            projectId: "nexabank-472c3",
+            storageBucket: "nexabank-472c3.firebasestorage.app",
+            messagingSenderId: "401793559266",
+            appId: "1:401793559266:web:66dec81ac33fd731ea4cbb"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let currentUser = null;
+
+        // -------------------- TOAST --------------------
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className =
+                `toast bg-white shadow-lg rounded-xl px-4 py-3 flex items-center gap-3 border-l-4 ${type === 'success' ? 'border-emerald-500' : 'border-red-500'} max-w-sm`;
+            toast.innerHTML =
+                `<i class="fas ${type === 'success' ? 'fa-check-circle text-emerald-500' : 'fa-exclamation-triangle text-red-500'}"></i><span class="text-sm text-gray-700">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        // -------------------- SESSION MANAGEMENT --------------------
+        function loadUserSession() {
+            const session = localStorage.getItem('nexabank_session');
+            const userData = localStorage.getItem('nexabank_user');
+            if (session) {
+                try {
+                    const parsed = JSON.parse(session);
+                    if (parsed.loggedIn) {
+                        currentUser = parsed;
+                    }
+                } catch (e) {}
+            }
+            if (!currentUser && userData) {
+                try {
+                    const parsed = JSON.parse(userData);
+                    currentUser = { email: parsed.email, name: parsed.name, loggedIn: true };
+                } catch (e) {}
+            }
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            return true;
+        }
+
+        // -------------------- ENSURE ACCOUNT NUMBER --------------------
+        function ensureAccountNumber(user) {
+            if (!user.accountNumber) {
+                user.accountNumber = 'NX' + Math.floor(1000000000 + Math.random() * 9000000000).toString();
+                db.collection('users').doc(user.id).update({ accountNumber: user.accountNumber })
+                    .catch(err => console.error('Could not save account number:', err));
+            }
+            return user.accountNumber;
+        }
+
+        // -------------------- LOAD USER PROFILE --------------------
+        async function loadUserProfile() {
+            if (!currentUser || !currentUser.email) {
+                showToast('User session error', 'error');
+                return;
+            }
+
+            try {
+                const snapshot = await db.collection('users').where('email', '==', currentUser.email).get();
+                if (snapshot.empty) {
+                    showToast('User not found. Please login again.', 'error');
+                    setTimeout(() => window.location.href = 'login.html', 1500);
+                    return;
+                }
+                const doc = snapshot.docs[0];
+                const userData = doc.data();
+
+                currentUser.id = doc.id;
+                currentUser.level = userData.level || 1;
+                currentUser.balance = (typeof userData.balance === 'number' && !isNaN(userData.balance)) ? userData.balance :
+                    0;
+                currentUser.currency = userData.currency || 'USD';
+                currentUser.kycStatus = userData.kycStatus || 'pending';
+                currentUser.profilePhoto = userData.profilePhoto || null;
+                currentUser.accountNumber = ensureAccountNumber(userData);
+
+                updateUI();
+                await loadPendingRequests();
+                await loadTransactions();
+            } catch (error) {
+                console.error('Error loading user profile:', error);
+                showToast('Could not load your profile. Please refresh.', 'error');
+            }
+        }
+
+        // -------------------- PENDING REQUESTS --------------------
+        async function loadPendingRequests() {
+            if (!currentUser || !currentUser.id) return;
+
+            try {
+                const [kycSnap, loanSnap, investSnap] = await Promise.all([
+                    db.collection('kyc_submissions').where('userId', '==', currentUser.id).where('status', '==', 'pending')
+                    .get(),
+                    db.collection('loans').where('userId', '==', currentUser.id).where('status', '==', 'pending').get(),
+                    db.collection('investments').where('userId', '==', currentUser.id).where('status', '==', 'pending')
+                    .get()
+                ]);
+
+                const requests = [];
+                if (!kycSnap.empty) requests.push({ type: 'KYC Verification' });
+                if (!loanSnap.empty) requests.push({ type: 'Loan Application' });
+                if (!investSnap.empty) requests.push({ type: 'Investment Request' });
+
+                const container = document.getElementById('pendingRequestsList');
+                if (!container) return;
+
+                if (requests.length === 0) {
+                    container.innerHTML = '<div class="text-gray-400 text-sm">No pending requests. All good!</div>';
+                } else {
+                    container.innerHTML = requests.map(r => `
+                            <div class="flex justify-between items-center border-b pb-2">
+                                <span><i class="fas fa-hourglass-half text-amber-500 mr-2"></i>${r.type}</span>
+                                <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Awaiting Admin</span>
+                            </div>
+                        `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading pending requests:', error);
+                document.getElementById('pendingRequestsList').innerHTML =
+                    '<div class="text-red-400 text-sm">Error loading requests</div>';
+            }
+        }
+
+        // -------------------- TRANSACTIONS (filtered) --------------------
+        async function loadTransactions() {
+            if (!currentUser || !currentUser.id) return;
+
+            try {
+                const snapshot = await db.collection('transactions')
+                    .where('userId', '==', currentUser.id)
+                    .get();
+
+                const container = document.getElementById('recentTransactions');
+                if (!container) return;
+
+                if (snapshot.empty) {
+                    container.innerHTML = '<div class="text-gray-400 text-sm">No transactions yet</div>';
+                    return;
+                }
+
+                let txs = [];
+                snapshot.forEach(doc => {
+                    txs.push(doc.data());
+                });
+
+                // Filter out transactions related to VAT, BVT, Level upgrades
+                const filtered = txs.filter(tx => {
+                    const type = (tx.type || '').toLowerCase();
+                    const desc = (tx.description || '').toLowerCase();
+                    if (type.includes('vat') || type.includes('bvt') || type.includes('level') ||
+                        desc.includes('vat') || desc.includes('bvt') || desc.includes('level') ||
+                        desc.includes('upgraded')) {
+                        return false;
+                    }
+                    return true;
+                });
+
+                filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+                const recent = filtered.slice(0, 10);
+
+                if (recent.length === 0) {
+                    container.innerHTML = '<div class="text-gray-400 text-sm">No transactions yet</div>';
+                    return;
+                }
+
+                let html = '';
+                recent.forEach(tx => {
+                    const currency = tx.currency || currentUser.currency || 'USD';
+                    const amountValue = Math.abs(tx.amount).toFixed(2);
+                    const dateObj = tx.date ? new Date(tx.date) : new Date();
+                    html += `
+                            <div class="flex justify-between items-center border-b pb-2">
+                                <div><span class="font-medium">${escapeHtml(tx.type)}</span><div class="text-xs text-gray-400">${dateObj.toLocaleDateString()} ${dateObj.toLocaleTimeString()}</div></div>
+                                <span class="${tx.amount > 0 ? 'text-emerald-600' : 'text-red-500'} font-semibold">${currency} ${amountValue}</span>
+                            </div>
+                        `;
+                });
+
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+                document.getElementById('recentTransactions').innerHTML =
+                    '<div class="text-red-400 text-sm">Error loading transactions</div>';
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // -------------------- UI UPDATE --------------------
+        function displayProfilePhoto(photoDataUrl) {
+            const topPicContainer = document.getElementById('profilePicContainer');
+            const welcomePicContainer = document.getElementById('welcomeProfilePic');
+            if (photoDataUrl && photoDataUrl.startsWith('data:image')) {
+                topPicContainer.innerHTML = `<img src="${photoDataUrl}" class="w-full h-full object-cover rounded-full">`;
+                welcomePicContainer.innerHTML =
+                    `<img src="${photoDataUrl}" class="w-full h-full object-cover rounded-full">`;
+            } else {
+                topPicContainer.innerHTML = `<i class="fas fa-user-circle text-emerald-600 text-xl"></i>`;
+                welcomePicContainer.innerHTML = `<i class="fas fa-user-circle text-4xl text-white/80"></i>`;
+            }
+        }
+
+        function updateUI() {
+            const userNameElem = document.getElementById('userNameDisplay');
+            const welcomeElem = document.getElementById('welcomeName');
+            const balanceSpan = document.getElementById('availableBalance');
+            const levelSpan = document.getElementById('accountLevel');
+            const accNumSpan = document.getElementById('accountNumberDisplay');
+            const currencySpan = document.getElementById('currencyDisplay');
+
+            if (userNameElem) userNameElem.innerText = currentUser.name || currentUser.email.split('@')[0];
+            if (welcomeElem) welcomeElem.innerText = (currentUser.name || currentUser.email.split('@')[0]).split(' ')[0];
+
+            const balanceAmount = (currentUser.balance && !isNaN(currentUser.balance)) ? currentUser.balance : 0;
+            if (balanceSpan) balanceSpan.innerText =
+                `${currentUser.currency || 'USD'} ${balanceAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            if (levelSpan) levelSpan.innerText = currentUser.level;
+            if (accNumSpan) accNumSpan.innerText = currentUser.accountNumber || 'Not assigned';
+            if (currencySpan) currencySpan.innerText = currentUser.currency || 'USD';
+
+            if (currentUser.profilePhoto) {
+                displayProfilePhoto(currentUser.profilePhoto);
+            } else {
+                displayProfilePhoto(null);
+            }
+        }
+
+        // -------------------- DARK MODE --------------------
+        function initDarkMode() {
+            const darkMode = localStorage.getItem('wealthfront_dark_mode') === 'true';
+            const desktopToggle = document.getElementById('desktopDarkToggle');
+            const mobileToggle = document.getElementById('mobileDarkToggle');
+            const desktopLabel = document.getElementById('desktopThemeLabel');
+            const mobileLabel = document.getElementById('mobileThemeLabel');
+
+            function setDarkMode(enabled) {
+                if (enabled) {
+                    document.body.classList.add('dark-mode');
+                    desktopToggle.checked = true;
+                    mobileToggle.checked = true;
+                    desktopLabel.textContent = 'Dark';
+                    mobileLabel.textContent = 'Dark';
+                    localStorage.setItem('wealthfront_dark_mode', 'true');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    desktopToggle.checked = false;
+                    mobileToggle.checked = false;
+                    desktopLabel.textContent = 'Light';
+                    mobileLabel.textContent = 'Light';
+                    localStorage.setItem('wealthfront_dark_mode', 'false');
+                }
+            }
+
+            // Set initial state
+            setDarkMode(darkMode);
+
+            // Desktop toggle
+            desktopToggle.addEventListener('change', function() {
+                setDarkMode(this.checked);
+            });
+
+            // Mobile toggle (sync with desktop)
+            mobileToggle.addEventListener('change', function() {
+                setDarkMode(this.checked);
+            });
+        }
+
+        // -------------------- MOBILE MENU --------------------
+        function initMobileMenu() {
+            const burgerBtn = document.getElementById('burgerMenuBtn');
+            const closeBtn = document.getElementById('closeMobileMenu');
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('mobileOverlay');
+            const mobileLinks = document.querySelectorAll('[data-mobile-link]');
+
+            function openMenu() {
+                menu.classList.add('open');
+                overlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeMenu() {
+                menu.classList.remove('open');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            burgerBtn.addEventListener('click', openMenu);
+            closeBtn.addEventListener('click', closeMenu);
+            overlay.addEventListener('click', closeMenu);
+
+            // Close menu when a link is clicked
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', closeMenu);
+            });
+
+            // Also close on escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && menu.classList.contains('open')) {
+                    closeMenu();
+                }
+            });
+        }
+
+        // -------------------- LOGOUT --------------------
+        document.getElementById('logoutBtn')?.addEventListener('click', () => {
+            localStorage.removeItem('nexabank_session');
+            localStorage.removeItem('nexabank_user');
+            window.location.href = 'login.html';
+        });
+
+        // -------------------- SIDEBAR --------------------
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href && href !== '#' && !href.startsWith('#')) {
+                    return;
+                }
+                if (href === '#') e.preventDefault();
+                if (this.getAttribute('data-section') === 'overview') {
+                    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('bg-emerald-50',
+                        'text-emerald-700', 'font-medium'));
+                    this.classList.add('bg-emerald-50', 'text-emerald-700', 'font-medium');
+                    document.getElementById('overviewSection').classList.remove('hidden');
+                }
+            });
+        });
+
+        // -------------------- INIT --------------------
+        async function init() {
+            if (!loadUserSession()) return;
+            await loadUserProfile();
+            initDarkMode();
+            initMobileMenu();
+
+            setInterval(async () => {
+                if (!currentUser || !currentUser.id) return;
+                try {
+                    const doc = await db.collection('users').doc(currentUser.id).get();
+                    if (doc.exists) {
+                        const data = doc.data();
+                        let needsUpdate = false;
+                        if (data.level !== undefined && data.level !== currentUser.level) {
+                            currentUser.level = data.level;
+                            needsUpdate = true;
+                        }
+                        const newBalance = (typeof data.balance === 'number' && !isNaN(data.balance)) ? data
+                            .balance : 0;
+                        if (newBalance !== currentUser.balance) {
+                            currentUser.balance = newBalance;
+                            needsUpdate = true;
+                        }
+                        if (data.currency && data.currency !== currentUser.currency) {
+                            currentUser.currency = data.currency;
+                            needsUpdate = true;
+                        }
+                        if (data.profilePhoto && data.profilePhoto !== currentUser.profilePhoto) {
+                            currentUser.profilePhoto = data.profilePhoto;
+                            needsUpdate = true;
+                        }
+                        if (data.accountNumber && data.accountNumber !== currentUser.accountNumber) {
+                            currentUser.accountNumber = data.accountNumber;
+                            needsUpdate = true;
+                        }
+                        if (needsUpdate) {
+                            updateUI();
+                        }
+                        await loadPendingRequests();
+                        await loadTransactions();
+                    }
+                } catch (e) {
+                    console.error('Refresh error:', e);
+                }
+            }, 5000);
+        }
+        init();
+    </script>
+</body>
+</html>

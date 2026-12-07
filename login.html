@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Wealthfront-mobile | Sign In</title>
+    <meta name="description" content="Access your Wealthfront-mobile account securely.">
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js">
+    </script>
+
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a1a1a 0%, #0d2b2b 30%, #1a4a4a 60%, #0d2b2b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(2px 2px at 20% 30%, rgba(16, 185, 129, 0.15), transparent),
+                radial-gradient(2px 2px at 40% 70%, rgba(16, 185, 129, 0.10), transparent),
+                radial-gradient(2px 2px at 60% 20%, rgba(16, 185, 129, 0.15), transparent),
+                radial-gradient(2px 2px at 80% 50%, rgba(16, 185, 129, 0.10), transparent),
+                radial-gradient(2px 2px at 10% 80%, rgba(16, 185, 129, 0.12), transparent),
+                radial-gradient(2px 2px at 90% 90%, rgba(16, 185, 129, 0.08), transparent);
+            background-size: 200px 200px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .custom-logo-svg {
+            transition: transform 0.3s ease;
+        }
+        .custom-logo-svg:hover {
+            transform: scale(1.05);
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            border-radius: 2rem;
+            position: relative;
+            z-index: 1;
+            padding: 2rem 2rem 2.5rem;
+        }
+
+        .input-field {
+            transition: all 0.25s ease;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            color: #0f172a;
+            font-size: 0.95rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            width: 100%;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #10b981;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12), 0 4px 12px rgba(16, 185, 129, 0.08);
+        }
+        .input-field::placeholder {
+            color: #94a3b8;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            padding: 0.9rem;
+            border-radius: 1rem;
+            color: white;
+            width: 100%;
+            font-size: 1rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -8px rgba(16, 185, 129, 0.45);
+        }
+        .btn-primary:active {
+            transform: translateY(0px);
+        }
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .btn-primary:hover::after {
+            opacity: 1;
+        }
+
+        .btn-biometric {
+            background: white;
+            border: 1.5px solid #10b981;
+            color: #10b981;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            padding: 0.7rem;
+            border-radius: 1rem;
+            width: 100%;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-biometric:hover {
+            background: #ecfdf5;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.3);
+        }
+        .btn-biometric:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-biometric .fa-fingerprint {
+            font-size: 1.2rem;
+        }
+
+        .toast {
+            animation: slideInRight 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(40px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        .form-divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .form-divider::before,
+        .form-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+        }
+
+        input[type="checkbox"] {
+            accent-color: #10b981;
+            width: 1.1rem;
+            height: 1.1rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 640px) {
+            .form-card {
+                padding: 1.5rem !important;
+            }
+            body {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toastContainer" class="fixed top-6 right-6 z-[10000] space-y-3 max-w-sm w-full"></div>
+
+    <div class="w-full max-w-md mx-auto relative z-10">
+        <!-- Header Badge -->
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm text-white/80 px-4 py-1.5 rounded-full text-xs font-medium border border-white/10">
+                <i class="fas fa-shield-alt text-emerald-400"></i>
+                <span>256-bit encryption • Global banking</span>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <!-- Brand Header -->
+            <div class="text-center mb-8">
+                <div class="flex justify-center mb-4">
+                    <div class="custom-logo-svg w-16 h-16">
+                        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                            <defs>
+                                <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#10B981" />
+                                    <stop offset="100%" stop-color="#059669" />
+                                </linearGradient>
+                            </defs>
+                            <circle cx="20" cy="20" r="20" fill="url(#logoGrad)" />
+                            <ellipse cx="20" cy="20" rx="8" ry="12" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9" />
+                            <ellipse cx="20" cy="20" rx="12" ry="8" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9" />
+                            <line x1="20" y1="8" x2="20" y2="32" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                            <line x1="8" y1="20" x2="32" y2="20" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                            <rect x="15" y="17" width="10" height="8" rx="1" fill="white" fill-opacity="0.95" />
+                            <rect x="18" y="12" width="4" height="5" fill="white" fill-opacity="0.95" />
+                            <line x1="17" y1="18" x2="17" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                            <line x1="23" y1="18" x2="23" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                            <line x1="20" y1="18" x2="20" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                        </svg>
+                    </div>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 tracking-tight">Welcome to <span class="text-emerald-600">Wealthfront-mobile</span></h1>
+                <p class="text-gray-500 text-sm mt-1">Secure Digital Banking</p>
+            </div>
+
+            <!-- Biometric Login Section -->
+            <div id="biometricSection" class="mb-5 hidden">
+                <button id="biometricLoginBtn" class="btn-biometric">
+                    <i class="fas fa-fingerprint"></i> Use Biometric Login
+                </button>
+                <p id="biometricStatus" class="text-xs text-center text-gray-400 mt-2"></p>
+            </div>
+
+            <!-- Divider (visible when biometric is shown) -->
+            <div id="biometricDivider" class="form-divider hidden">
+                <span class="px-3 text-gray-400 text-sm">or</span>
+            </div>
+
+            <form id="loginForm">
+                <div class="space-y-5">
+                    <div>
+                        <label class="input-label"><i class="fas fa-envelope mr-1 text-emerald-500"></i> Email Address</label>
+                        <input type="email" id="loginEmail" placeholder="john.doe@example.com" class="input-field">
+                    </div>
+                    <div>
+                        <label class="input-label"><i class="fas fa-lock mr-1 text-emerald-500"></i> Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" class="input-field">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                            <input type="checkbox" id="rememberMe" class="rounded">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="password.html" class="text-sm text-emerald-600 hover:text-emerald-700 transition font-medium">
+                            Forgot password?
+                        </a>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-arrow-right-to-bracket mr-2"></i> Sign In
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-gray-500 text-sm">
+                    Don't have an account?
+                    <a href="signup.html" class="text-emerald-600 font-semibold hover:text-emerald-700 transition hover:underline">Create Account</a>
+                </p>
+            </div>
+
+            <div class="form-divider">
+                <span class="px-3 text-gray-400 text-sm">Secure Banking</span>
+            </div>
+
+            <div class="flex justify-center gap-6 text-xs text-gray-400">
+                <a href="terms.html" class="hover:text-emerald-600 transition">Terms</a>
+                <span>•</span>
+                <a href="privacy.html" class="hover:text-emerald-600 transition">Privacy</a>
+                <span>•</span>
+                <a href="#" class="hover:text-emerald-600 transition">Security</a>
+            </div>
+        </div>
+
+        <div class="text-center mt-6">
+            <p class="text-white/50 text-xs flex items-center justify-center gap-4">
+                <span><i class="fas fa-shield-alt mr-1 text-emerald-400"></i> Bank‑grade security</span>
+                <span class="w-px h-4 bg-white/20"></span>
+                <span><i class="fas fa-lock mr-1 text-emerald-400"></i> 256‑bit encryption</span>
+                <span class="w-px h-4 bg-white/20"></span>
+                <span><i class="fas fa-globe mr-1 text-emerald-400"></i> Global reach</span>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ======================== FIREBASE CONFIG ========================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyhJXJO3Ir7-sttb_pippKmlx8sN0TOpA",
+            authDomain: "nexabank-472c3.firebaseapp.com",
+            projectId: "nexabank-472c3",
+            storageBucket: "nexabank-472c3.firebasestorage.app",
+            messagingSenderId: "401793559266",
+            appId: "1:401793559266:web:66dec81ac33fd731ea4cbb"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ======================== TOAST ========================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'border-emerald-500 bg-emerald-50' : 'border-amber-500 bg-amber-50';
+            const icon = type === 'success' ? 'fa-check-circle text-emerald-500' : 'fa-exclamation-triangle text-amber-500';
+            toast.className =
+                `toast bg-white shadow-xl rounded-xl px-5 py-4 flex items-start gap-3 border-l-4 ${bg} max-w-sm`;
+            toast.innerHTML =
+                `<i class="fas ${icon} text-lg mt-0.5"></i><span class="text-sm text-gray-700 flex-1">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4500);
+        }
+
+        // ======================== BIOMETRIC LOGIN ========================
+        const biometricBtn = document.getElementById('biometricLoginBtn');
+        const biometricStatus = document.getElementById('biometricStatus');
+        const biometricSection = document.getElementById('biometricSection');
+        const biometricDivider = document.getElementById('biometricDivider');
+
+        let isBiometricSupported = false;
+        let savedEmail = '';
+
+        // Check if WebAuthn is available and supports platform authenticators
+        async function checkBiometricSupport() {
+            try {
+                if (!window.PublicKeyCredential) return false;
+                const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+                return available;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // Generate random challenge
+        function generateChallenge() {
+            const challenge = new Uint8Array(32);
+            crypto.getRandomValues(challenge);
+            return challenge;
+        }
+
+        // Perform biometric authentication
+        async function loginWithBiometric() {
+            // Get email from input (or saved)
+            const emailInput = document.getElementById('loginEmail');
+            const email = emailInput.value.trim();
+            if (!email) {
+                showToast('Please enter your email address first.', 'error');
+                return;
+            }
+            if (!email.includes('@') || !email.includes('.')) {
+                showToast('Please enter a valid email address.', 'error');
+                return;
+            }
+
+            try {
+                // Fetch user data
+                const snapshot = await db.collection('users').where('email', '==', email).get();
+                if (snapshot.empty) {
+                    showToast('No account found with this email.', 'error');
+                    return;
+                }
+                const doc = snapshot.docs[0];
+                const userData = doc.data();
+                if (!userData.biometricEnabled || !userData.biometricCredentialId) {
+                    showToast('Biometric login is not set up for this account. Please enable it in Settings.', 'error');
+                    return;
+                }
+
+                // Decode credential ID
+                const credentialIdBase64 = userData.biometricCredentialId;
+                const credentialId = Uint8Array.from(atob(credentialIdBase64), c => c.charCodeAt(0));
+
+                // Generate a challenge (for demo, client-side)
+                const challenge = generateChallenge();
+
+                // Build publicKey options
+                const publicKey = {
+                    challenge: challenge,
+                    allowCredentials: [{
+                        id: credentialId,
+                        type: 'public-key',
+                    }],
+                    userVerification: 'required',
+                    timeout: 60000,
+                    rpId: window.location.hostname,
+                };
+
+                // Get assertion from authenticator
+                const assertion = await navigator.credentials.get({ publicKey });
+                if (!assertion) {
+                    showToast('Biometric authentication cancelled.', 'error');
+                    return;
+                }
+
+                // In production, you MUST verify the assertion signature against the stored public key.
+                // For demo purposes, we trust it and proceed.
+
+                // Create session
+                const sessionData = {
+                    email: userData.email,
+                    name: userData.name,
+                    id: userData.id,
+                    loggedIn: true,
+                    timestamp: Date.now(),
+                    biometricLogin: true
+                };
+                localStorage.setItem('nexabank_session', JSON.stringify(sessionData));
+                localStorage.setItem('nexabank_user', JSON.stringify({
+                    email: userData.email,
+                    name: userData.name,
+                    balance: userData.balance || 0,
+                    level: userData.level || 1
+                }));
+
+                // Save email for "Remember me" if checked
+                if (document.getElementById('rememberMe').checked) {
+                    localStorage.setItem('nexabank_saved_email', email);
+                } else {
+                    localStorage.removeItem('nexabank_saved_email');
+                }
+
+                showToast('Biometric login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'account.html';
+                }, 1200);
+
+            } catch (error) {
+                console.error('Biometric login error:', error);
+                if (error.name === 'NotAllowedError') {
+                    showToast('Authentication cancelled by user.', 'error');
+                } else if (error.name === 'InvalidStateError') {
+                    showToast('Credential not found. Please re‑enroll biometric in Settings.', 'error');
+                } else {
+                    showToast('Biometric authentication failed. Please try again.', 'error');
+                }
+            }
+        }
+
+        // Initialize biometric UI
+        async function initBiometric() {
+            isBiometricSupported = await checkBiometricSupport();
+            if (isBiometricSupported) {
+                // Show the biometric section
+                biometricSection.classList.remove('hidden');
+                biometricDivider.classList.remove('hidden');
+                biometricStatus.textContent = 'Tap to sign in with Face ID / Touch ID';
+                // Enable button
+                biometricBtn.disabled = false;
+                biometricBtn.addEventListener('click', loginWithBiometric);
+            } else {
+                // Hide biometric section
+                biometricSection.classList.add('hidden');
+                biometricDivider.classList.add('hidden');
+            }
+        }
+
+        // ======================== REGULAR LOGIN ========================
+        const loginForm = document.getElementById('loginForm');
+        const rememberCheckbox = document.getElementById('rememberMe');
+
+        function loadSavedCredentials() {
+            const savedEmail = localStorage.getItem('nexabank_saved_email');
+            const savedPassword = localStorage.getItem('nexabank_saved_password');
+            if (savedEmail && savedPassword) {
+                document.getElementById('loginEmail').value = savedEmail;
+                document.getElementById('loginPassword').value = savedPassword;
+                rememberCheckbox.checked = true;
+            }
+        }
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            if (!email.includes('@') || !email.includes('.')) {
+                showToast('Please enter a valid email address', 'error');
+                return;
+            }
+
+            try {
+                const snapshot = await db.collection('users').where('email', '==', email).get();
+                if (snapshot.empty) {
+                    showToast('No account found with this email.', 'error');
+                    return;
+                }
+                const doc = snapshot.docs[0];
+                const userData = doc.data();
+
+                if (userData.password !== password) {
+                    showToast('Invalid password. Please try again.', 'error');
+                    return;
+                }
+
+                if (rememberCheckbox.checked) {
+                    localStorage.setItem('nexabank_saved_email', email);
+                    localStorage.setItem('nexabank_saved_password', password);
+                } else {
+                    localStorage.removeItem('nexabank_saved_email');
+                    localStorage.removeItem('nexabank_saved_password');
+                }
+
+                const sessionData = {
+                    email: userData.email,
+                    name: userData.name,
+                    id: userData.id,
+                    loggedIn: true,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem('nexabank_session', JSON.stringify(sessionData));
+                localStorage.setItem('nexabank_user', JSON.stringify({
+                    email: userData.email,
+                    name: userData.name,
+                    balance: userData.balance || 0,
+                    level: userData.level || 1
+                }));
+
+                showToast('Login successful! Redirecting to your dashboard...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'account.html';
+                }, 1200);
+            } catch (error) {
+                console.error('Login error:', error);
+                showToast('Something went wrong. Please try again.', 'error');
+            }
+        });
+
+        loadSavedCredentials();
+
+        // ======================== INIT ========================
+        (async function init() {
+            await initBiometric();
+        })();
+    </script>
+</body>
+</html>

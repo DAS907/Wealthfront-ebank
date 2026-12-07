@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Wealthfront-mobile | Secure Digital Banking</title>
+    <meta name="description" content="Professional global banking platform: real‑time exchange rates, loan calculators, secure transfers, and business accounts.">
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: #fafafa;
+        }
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes fadeInDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes bounce {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        .animate-fadeInUp {
+            animation: fadeInUp 0.7s ease-out forwards;
+        }
+        .animate-fadeInDown {
+            animation: fadeInDown 0.7s ease-out 0.2s both;
+        }
+        .animate-bounce-slow {
+            animation: bounce 2s infinite;
+        }
+        .hover-scale {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hover-scale:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.15);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .custom-logo-svg {
+            transition: transform 0.2s ease;
+        }
+        .custom-logo-svg:hover {
+            transform: scale(1.02);
+        }
+        .input-field {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
+        }
+        .step-check {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: #10b981;
+            border-radius: 50%;
+            color: white;
+            font-size: 12px;
+            margin-right: 12px;
+        }
+        .service-card-new {
+            transition: all 0.2s;
+        }
+        .service-card-new:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.15);
+        }
+        .mobile-menu-enter {
+            transform: translateX(100%);
+        }
+        .mobile-menu-enter-active {
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+        .mobile-menu-exit {
+            transform: translateX(0);
+        }
+        .mobile-menu-exit-active {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Top Navigation -->
+    <nav class="w-full">
+        <div class="bg-emerald-600 text-white px-4 md:px-8 py-3 flex justify-between items-center text-xs md:text-sm">
+            <a href="mailto:wealthfront@wealthfront-mobile.com" class="hover:opacity-80 transition"><i class="fas fa-envelope mr-1"></i> wealthfront@wealthfront-mobile.com</a>
+            <div class="hidden sm:flex gap-3"><i class="fas fa-shield-alt"></i> FDIC Insured <span class="mx-1">|</span> <i class="fas fa-clock"></i> 24/7 Support</div>
+        </div>
+        <div class="bg-white border-b border-neutral-200 px-4 md:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <a class="flex-shrink-0" href="#">
+                    <div class="flex items-center gap-2">
+                        <div class="custom-logo-svg w-9 h-9 md:w-10 md:h-10">
+                            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                                <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10B981" /><stop offset="100%" stop-color="#059669" /></linearGradient></defs>
+                                <circle cx="20" cy="20" r="20" fill="url(#logoGrad)" />
+                                <ellipse cx="20" cy="20" rx="8" ry="12" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9" />
+                                <ellipse cx="20" cy="20" rx="12" ry="8" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9" />
+                                <line x1="20" y1="8" x2="20" y2="32" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                                <line x1="8" y1="20" x2="32" y2="20" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                                <rect x="15" y="17" width="10" height="8" rx="1" fill="white" fill-opacity="0.95" />
+                                <rect x="18" y="12" width="4" height="5" fill="white" fill-opacity="0.95" />
+                                <line x1="17" y1="18" x2="17" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                                <line x1="23" y1="18" x2="23" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                                <line x1="20" y1="18" x2="20" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                            </svg>
+                        </div>
+                        <span class="font-bold text-xl md:text-2xl text-gray-800 tracking-tight">Wealthfront<span class="text-emerald-600">-mobile</span></span>
+                    </div>
+                </a>
+                <div class="hidden lg:flex items-center gap-8">
+                    <a href="#" class="text-emerald-600 font-medium hover:text-emerald-700 text-sm">Home</a>
+                    <a href="#why-choose" class="text-emerald-600 font-medium hover:text-emerald-700 text-sm">About Us</a>
+                    <a href="signup.html" class="text-emerald-600 font-medium hover:text-emerald-700 text-sm cursor-pointer">Open Account</a>
+                    <a href="#footer" class="text-emerald-600 font-medium hover:text-emerald-700 text-sm">Contact</a>
+                </div>
+                <div class="hidden lg:flex items-center gap-3">
+                    <a href="login.html"><button class="bg-white border-2 border-emerald-600 text-emerald-600 hover:bg-emerald-50 shadow-md transition h-10 px-5 rounded-lg text-sm font-medium"><i class="fas fa-lock mr-1"></i> Online Banking</button></a>
+                    <a href="signup.html"><button class="bg-gradient-to-r from-teal-600 to-teal-500 text-white shadow-lg hover:shadow-xl hover:scale-105 transition h-10 px-5 rounded-lg text-sm font-medium"><i class="fas fa-user-plus mr-1"></i> Enrolment</button></a>
+                </div>
+                <!-- Mobile menu burger button -->
+                <button id="mobileMenuBtn" class="lg:hidden p-2 text-emerald-600 focus:outline-none">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Panel (hidden by default) -->
+    <div id="mobileMenuPanel" class="fixed inset-0 z-50 lg:hidden hidden" style="background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);">
+        <div class="absolute right-0 top-0 w-4/5 max-w-sm h-full bg-white shadow-xl p-6 flex flex-col">
+            <div class="flex justify-between items-center mb-6">
+                <span class="font-bold text-lg text-emerald-700">Menu</span>
+                <button id="closeMobileMenu" class="text-gray-500 hover:text-red-500">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="flex flex-col space-y-4">
+                <a href="#" class="text-gray-700 font-medium py-2 border-b" id="mobileHomeLink"><i class="fas fa-home w-5 mr-2 text-emerald-500"></i> Home</a>
+                <a href="#why-choose" class="text-gray-700 font-medium py-2 border-b" id="mobileAboutLink"><i class="fas fa-info-circle w-5 mr-2 text-emerald-500"></i> About Us</a>
+                <a href="signup.html" class="text-gray-700 font-medium py-2 border-b"><i class="fas fa-user-plus w-5 mr-2 text-emerald-500"></i> Open Account</a>
+                <a href="#footer" class="text-gray-700 font-medium py-2 border-b"><i class="fas fa-envelope w-5 mr-2 text-emerald-500"></i> Contact</a>
+                <a href="login.html" class="bg-emerald-600 text-white text-center py-2 rounded-lg mt-2"><i class="fas fa-lock mr-1"></i> Online Banking</a>
+                <a href="signup.html" class="border border-emerald-600 text-emerald-600 text-center py-2 rounded-lg"><i class="fas fa-user-plus mr-1"></i> Enrolment</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- HERO SECTION + Live Exchange Rate Widget -->
+    <section class="relative w-full min-h-screen md:h-screen overflow-hidden pt-24 pb-8">
+        <img alt="Global banking" class="absolute inset-0 w-full h-full object-cover object-center brightness-[0.65]" src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=1600&q=80">
+        <div class="absolute inset-0 bg-gradient-to-br from-black/70 via-black/60 to-emerald-950/40"></div>
+        <div class="relative z-10 h-full flex items-center px-4 md:px-8 py-12">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div class="text-white space-y-6 animate-fadeInUp">
+                    <div class="bg-white/10 backdrop-blur-md rounded-full px-5 py-2 text-sm font-medium w-fit"><i class="fas fa-globe-americas mr-2"></i> Global Banking • 130+ Countries</div>
+                    <h1 class="text-4xl md:text-6xl font-bold leading-tight">Send Money to <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">130+ Countries</span></h1>
+                    <p class="text-gray-200 text-base">Instant transfers, real‑time rates, and zero hidden fees — experience banking without borders.</p>
+                    <div class="flex gap-4"><a href="signup.html"><button class="bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-xl hover:scale-105 transition-all h-12 px-6 rounded-xl font-medium"><i class="fas fa-bolt mr-2"></i> Get Started Now</button></a></div>
+                </div>
+                <!-- Live Exchange Card -->
+                <div class="animate-fadeInDown">
+                    <div class="glass-card rounded-2xl shadow-2xl p-6 md:p-8">
+                        <div class="flex justify-between items-center mb-5"><h2 class="font-bold text-white text-lg"><i class="fas fa-exchange-alt mr-2 text-emerald-300"></i> Live Transfer</h2><button id="refreshRateBtn" class="bg-emerald-500/30 hover:bg-emerald-500 text-white text-xs px-3 py-1 rounded-full"><i class="fas fa-sync-alt mr-1"></i> Refresh</button></div>
+                        <div class="mb-5"><label class="text-white/80 text-xs">You Send</label><input type="number" id="sendAmount" value="2500" class="w-full text-3xl font-bold text-white bg-transparent outline-none border-b-2 border-emerald-400/50 pb-2"><div class="flex gap-2 mt-2"><button id="sendCurrencyBtn" class="bg-emerald-600 text-white px-4 py-1.5 rounded-lg text-sm"><i class="fas fa-pound-sign"></i> GBP</button><span class="text-white/50 text-xs self-center">mid‑market rate</span></div></div>
+                        <div class="space-y-3 mb-5"><div class="bg-white/10 rounded-xl p-3 flex justify-between text-sm"><span>Live Rate</span><span id="exchangeRateValue" class="text-emerald-300 font-mono">Loading...</span></div><div class="bg-white/10 rounded-xl p-3 flex justify-between text-sm"><span>You'll Get</span><span id="youGetAmount" class="text-emerald-300 font-bold">---</span></div></div>
+                        <div class="mb-6"><label class="text-white/80 text-xs">Recipient Gets</label><div class="text-3xl font-bold text-emerald-300 mt-1" id="recipientGetsDisplay">---</div><button id="recipientCurrencyBtn" class="mt-2 w-full bg-teal-600 text-white py-2 rounded-lg text-sm"><i class="fas fa-euro-sign"></i> EUR</button></div>
+                        <div class="grid grid-cols-2 gap-3"><a href="signup.html"><button class="bg-emerald-600 text-white py-2 rounded-lg text-sm">Open Account</button></a><a href="login.html"><button class="bg-white/20 border border-emerald-400/50 text-white py-2 rounded-lg text-sm">Online Banking</button></a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 text-white/70 text-xs flex flex-col items-center animate-bounce-slow"><i class="fas fa-chevron-down text-xl"></i><span>Scroll</span></div>
+    </section>
+
+    <!-- WHY CHOOSE US -->
+    <section id="why-choose" class="bg-white py-16">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <span class="text-emerald-600 text-sm font-semibold tracking-wide">WHY CHOOSE US</span>
+            <h2 class="text-3xl md:text-4xl font-bold mt-2">Moving And Living Abroad Just Got Simpler<br><span class="text-emerald-600">Get Paid Like A Local</span></h2>
+            <p class="text-gray-600 max-w-3xl mx-auto mt-4">We help people and businesses prosper by supporting inclusive and sustainable growth through the environmental, social and governance criteria embedded in our business model.</p>
+            <div class="grid md:grid-cols-3 gap-6 mt-10 text-left">
+                <div class="flex gap-3"><i class="fas fa-paper-plane text-emerald-500 text-xl mt-1"></i><p class="text-gray-700">Send money cheaper and easier than old-school banks.</p></div>
+                <div class="flex gap-3"><i class="fas fa-globe text-emerald-500 text-xl mt-1"></i><p class="text-gray-700">Spend abroad without the hidden fees.</p></div>
+                <div class="flex gap-3"><i class="fas fa-exchange-alt text-emerald-500 text-xl mt-1"></i><p class="text-gray-700">Move money between countries for salary & more.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- YOUR BENEFITS + Service Cards -->
+    <section class="bg-gray-50 py-16">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-10">
+                <span class="text-emerald-600 text-sm font-semibold">YOUR BENEFITS</span>
+                <h2 class="text-3xl md:text-4xl font-bold mt-2">Wealthfront-mobile Services</h2>
+                <p class="text-gray-500 max-w-2xl mx-auto mt-2">Capitalize on low hanging fruit to identify a ballpark value added activity to beta test. Override the digital divide with additional clickthroughs.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 service-card-new"><i class="fas fa-user-circle text-4xl text-emerald-500 mb-3"></i><h3 class="font-bold text-xl">Personal Checking</h3><p class="text-gray-500 text-sm mt-2">Wealthfront-mobile offers a wide variety of checking accounts to meet your unique needs. From the basics to value-packed accounts like My Choice Checking, we have the product just for you.</p></div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 service-card-new"><i class="fas fa-piggy-bank text-4xl text-emerald-500 mb-3"></i><h3 class="font-bold text-xl">Personal Savings</h3><p class="text-gray-500 text-sm mt-2">Wealthfront-mobile helps you save today to meet your financial goals of tomorrow. With a variety of interest and non-interest bearing accounts, your money is here to work for you.</p></div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 service-card-new"><i class="fas fa-chart-line text-4xl text-emerald-500 mb-3"></i><h3 class="font-bold text-xl">Investment Account</h3><p class="text-gray-500 text-sm mt-2">No matter your age, it’s always the right time to think about your retirement. Our different investment accounts and features to meet a variety of financial needs.</p></div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 service-card-new"><i class="fas fa-hand-holding-usd text-4xl text-emerald-500 mb-3"></i><h3 class="font-bold text-xl">Personal Loans</h3><p class="text-gray-500 text-sm mt-2">Wealthfront-mobile makes the loan process easy to navigate and quick to close. No matter your goals, we offer a full range of personal loan products to meet your needs.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5 STEPS + NO SUBSCRIPTION FEE -->
+    <section class="bg-white py-16">
+        <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-10 items-center">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800">Get Started In 5 Simple Steps</h2>
+                <p class="text-gray-500 mt-2">Join thousands of users enjoying fast, secure transfers.</p>
+                <div class="mt-6 space-y-4">
+                    <div><span class="step-check"><i class="fas fa-check text-xs"></i></span><span class="text-gray-700">Register In Minutes</span></div>
+                    <div><span class="step-check"><i class="fas fa-check text-xs"></i></span><span class="text-gray-700">Verify Your Details</span></div>
+                    <div><span class="step-check"><i class="fas fa-check text-xs"></i></span><span class="text-gray-700">Set Up Your Transfer</span></div>
+                    <div><span class="step-check"><i class="fas fa-check text-xs"></i></span><span class="text-gray-700">Make Your Payment</span></div>
+                    <div><span class="step-check"><i class="fas fa-check text-xs"></i></span><span class="text-gray-700">Track & Done</span></div>
+                </div>
+                <a href="signup.html" class="inline-block mt-6 text-emerald-600 font-medium hover:underline">Learn More →</a>
+            </div>
+            <div class="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-8 text-center">
+                <i class="fas fa-dollar-sign text-4xl text-emerald-500 mb-3"></i>
+                <h3 class="text-2xl font-bold text-gray-800">We Charge As Little As Possible.<br>No Subscription Fee</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- Three Feature Cards: Send Money, SBA Loan, Treasury Management -->
+    <section class="bg-gray-50 py-16">
+        <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl p-6 shadow-sm border">
+                <i class="fas fa-paper-plane text-3xl text-emerald-500 mb-3"></i>
+                <h3 class="font-bold text-xl">Send Money Cheaper And Easier Than Old-School Banks</h3>
+                <p class="text-gray-500 text-sm mt-2">It's time to put your money to work for you. With different options, our Money Market and Commercial Savings Accounts give your business the flexibility it needs.</p>
+                <a href="signup.html" class="inline-block mt-4 text-emerald-600 font-medium">Send Money →</a>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm border">
+                <i class="fas fa-briefcase text-3xl text-emerald-500 mb-3"></i>
+                <h3 class="font-bold text-xl">SBA Loan Program</h3>
+                <p class="text-gray-500 text-sm mt-2">The U.S. Small Business Administration (SBA) Program was started to make it easier to help small businesses get the credit they need. Wealthfront-mobile is a Preferred SBA Lender with over 30 years of experience.</p>
+                <a href="signup.html" class="inline-block mt-4 text-emerald-600 font-medium">Get Started →</a>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm border">
+                <i class="fas fa-chart-pie text-3xl text-emerald-500 mb-3"></i>
+                <h3 class="font-bold text-xl">Treasury Management</h3>
+                <p class="text-gray-500 text-sm mt-2">We help you manage the day-to-day cash flow & the financial operations of your business. Our robust suite of treasury services are designed to optimize your company's overall financial performance.</p>
+                <div class="flex flex-wrap gap-3 mt-4"><a href="signup.html" class="text-emerald-600 text-sm font-medium">Available Accounts →</a><a href="signup.html" class="text-emerald-600 text-sm font-medium">See All Currencies →</a></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loan Estimator & Transaction Alerts -->
+    <section class="bg-white py-12">
+        <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-8">
+            <div><span class="text-emerald-600 text-xs font-semibold"><i class="fas fa-calculator"></i> FINANCIAL TOOL</span><h2 class="text-3xl font-bold mt-2">Loan Payment Estimator</h2><p class="text-neutral-500">Adjust loan amount, interest rate, and term to see your monthly payment instantly.</p>
+                <div class="mt-6 space-y-5 bg-neutral-50 p-6 rounded-2xl"><div><label>Loan Amount ($)</label><input type="range" id="loanAmountSlider" min="1000" max="100000" step="1000" value="25000" class="w-full"><div class="flex justify-between"><span>$1k</span><span id="loanAmountValue">$25,000</span><span>$100k</span></div></div>
+                <div><label>Interest Rate (%)</label><input type="range" id="interestRateSlider" min="2.5" max="15" step="0.1" value="5.9" class="w-full"><div class="flex justify-between"><span>2.5%</span><span id="interestRateValue">5.9%</span><span>15%</span></div></div>
+                <div><label>Term (years)</label><select id="loanTermSelect" class="w-full border rounded-lg p-2"><option value="3">3 years</option><option value="5" selected>5 years</option><option value="10">10 years</option><option value="15">15 years</option></select></div>
+                <div class="bg-emerald-50 p-4 rounded-xl text-center"><p class="text-sm">Estimated Monthly Payment</p><p id="monthlyPaymentDisplay" class="text-3xl font-bold text-emerald-700">$482.00</p></div>
+                <a href="signup.html"><button class="w-full bg-emerald-600 text-white py-2 rounded-xl">Apply for Loan</button></a></div>
+            </div>
+            <div><div class="bg-gradient-to-r from-emerald-50 to-teal-50 p-6 rounded-2xl"><h3 class="font-bold text-xl"><i class="fas fa-bell text-emerald-600"></i> Transaction Alerts</h3><div id="notificationFeed" class="mt-3 space-y-2 max-h-64 overflow-y-auto"></div><button id="clearNotificationsBtn" class="text-xs text-neutral-500 mt-2">Clear all</button></div>
+            <div class="bg-white shadow-md rounded-2xl p-5 border mt-5"><h3 class="font-bold"><i class="fas fa-shield-alt text-emerald-600"></i> Security Center</h3><p id="securityTipText" class="text-neutral-500 text-sm mt-2">🔐 Enable two‑factor authentication to protect your account.</p><button id="newTipBtn" class="text-emerald-600 text-xs mt-2 underline">View another tip</button></div></div>
+        </div>
+    </section>
+
+    <!-- News Section -->
+    <section class="bg-gray-50 py-12">
+        <div class="max-w-6xl mx-auto px-4"><div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold"><i class="fas fa-newspaper text-emerald-600 mr-2"></i> Banking & Financial News</h2><button id="refreshNewsBtn" class="text-emerald-600 text-sm">Refresh News</button></div><div id="newsGrid" class="grid md:grid-cols-3 gap-6"></div></div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer" class="bg-neutral-900 text-white py-10">
+        <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-4 gap-8">
+            <div><h4 class="font-bold text-lg">Wealthfront-mobile</h4><p class="text-neutral-400 text-sm">Secure global banking for individuals and businesses.</p></div>
+            <div><h5 class="font-semibold mb-2">Products</h5><ul class="text-neutral-400 text-sm"><li>Checking</li><li>Savings</li><li>Loans</li><li>Credit Cards</li></ul></div>
+            <div><h5 class="font-semibold mb-2">Support</h5><ul class="text-neutral-400 text-sm"><li>Contact Us</li><li>FAQs</li><li>Help Center</li></ul></div>
+            <div><h5 class="font-semibold mb-2">Legal</h5><ul class="text-neutral-400 text-sm"><li>Privacy Policy</li><li>Terms of Service</li></ul></div>
+        </div>
+        <div class="text-center text-neutral-500 text-xs mt-8 border-t border-neutral-800 pt-6">© 2025 Wealthfront-mobile. All rights reserved.</div>
+    </footer>
+
+    <script>
+        // Mobile Menu Functionality
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+        const closeMobileMenu = document.getElementById('closeMobileMenu');
+
+        function openMenu() {
+            mobileMenuPanel.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            mobileMenuPanel.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+        mobileMenuBtn?.addEventListener('click', openMenu);
+        closeMobileMenu?.addEventListener('click', closeMenu);
+        // Close when clicking outside the panel (on the backdrop)
+        mobileMenuPanel?.addEventListener('click', (e) => {
+            if (e.target === mobileMenuPanel) closeMenu();
+        });
+
+        // Smooth scroll for anchor links in mobile menu
+        document.querySelectorAll('#mobileMenuPanel a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', (e) => {
+                const targetId = anchor.getAttribute('href');
+                if (targetId === '#') {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    closeMenu();
+                } else if (targetId && targetId !== '#') {
+                    const targetEl = document.querySelector(targetId);
+                    if (targetEl) {
+                        e.preventDefault();
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        closeMenu();
+                    }
+                }
+            });
+        });
+        // Also for desktop anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            if (!anchor.closest('#mobileMenuPanel')) {
+                anchor.addEventListener('click', (e) => {
+                    const targetId = anchor.getAttribute('href');
+                    if (targetId === '#') {
+                        e.preventDefault();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    } else if (targetId && targetId !== '#') {
+                        const targetEl = document.querySelector(targetId);
+                        if (targetEl) {
+                            e.preventDefault();
+                            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    }
+                });
+            }
+        });
+
+        // Exchange Rate API (Frankfurter)
+        let sendCurr = 'GBP',
+            recCurr = 'EUR',
+            currentRate = null;
+
+        async function fetchRate() {
+            try {
+                const url = `https://api.frankfurter.app/latest?from=${sendCurr}&to=${recCurr}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.rates && data.rates[recCurr]) {
+                    currentRate = data.rates[recCurr];
+                    updateDisplay();
+                }
+            } catch (e) {
+                currentRate = sendCurr === 'GBP' ? 1.1654 : 0.8572;
+                updateDisplay();
+            }
+        }
+
+        function updateDisplay() {
+            if (currentRate) {
+                document.getElementById('exchangeRateValue').innerHTML =
+                    `1 ${sendCurr} = ${currentRate.toFixed(4)} ${recCurr}`;
+                let amt = parseFloat(document.getElementById('sendAmount').value) || 0;
+                let conv = (amt * currentRate).toFixed(2);
+                document.getElementById('youGetAmount').innerHTML = `${conv} ${recCurr}`;
+                document.getElementById('recipientGetsDisplay').innerHTML = `${conv} ${recCurr}`;
+            }
+        }
+        document.getElementById('sendAmount').addEventListener('input', updateDisplay);
+        document.getElementById('refreshRateBtn').addEventListener('click', fetchRate);
+
+        function swapCurrencies() {
+            let t = sendCurr;
+            sendCurr = recCurr;
+            recCurr = t;
+            fetchRate();
+            document.getElementById('sendCurrencyBtn').innerHTML =
+                `<i class="fas ${sendCurr==='GBP'?'fa-pound-sign':'fa-euro-sign'}"></i> ${sendCurr}`;
+            document.getElementById('recipientCurrencyBtn').innerHTML =
+                `<i class="fas ${recCurr==='EUR'?'fa-euro-sign':'fa-pound-sign'}"></i> ${recCurr}`;
+        }
+        document.getElementById('sendCurrencyBtn').onclick = swapCurrencies;
+        document.getElementById('recipientCurrencyBtn').onclick = swapCurrencies;
+        fetchRate();
+        setInterval(fetchRate, 60000);
+        // Loan calc
+        const loanSlider = document.getElementById('loanAmountSlider'),
+            rateSlider = document.getElementById('interestRateSlider'),
+            termSelect = document.getElementById('loanTermSelect');
+
+        function calcPayment() {
+            let p = parseFloat(loanSlider.value),
+                r = parseFloat(rateSlider.value) / 100,
+                y = parseInt(termSelect.value),
+                mr = r / 12,
+                m = y * 12,
+                pmt = mr === 0 ? p / m : p * mr * Math.pow(1 + mr, m) / (Math.pow(1 + mr, m) - 1);
+            document.getElementById('monthlyPaymentDisplay').innerText = `$${pmt.toFixed(2)}`;
+            document.getElementById('loanAmountValue').innerText = `$${p.toLocaleString()}`;
+            document.getElementById('interestRateValue').innerText = rateSlider.value + '%';
+        }
+        loanSlider.oninput = calcPayment;
+        rateSlider.oninput = calcPayment;
+        termSelect.onchange = calcPayment;
+        calcPayment();
+        // Alerts (silent)
+        let alerts = [];
+        const feedDiv = document.getElementById('notificationFeed');
+
+        function renderFeed() {
+            if (!feedDiv) return;
+            if (alerts.length === 0) {
+                feedDiv.innerHTML = '<div class="text-neutral-400 text-sm p-2">No recent alerts</div>';
+                return;
+            }
+            feedDiv.innerHTML = alerts.map(a =>
+                `<div class="bg-white border rounded-lg p-2 text-xs flex justify-between"><span>${a.msg}</span><span class="text-neutral-400">${a.time}</span></div>`
+            ).join('');
+        }
+        document.getElementById('clearNotificationsBtn')?.addEventListener('click', () => {
+            alerts = [];
+            renderFeed();
+        });
+
+        function addAlert(m) {
+            alerts.unshift({ msg: m, time: new Date().toLocaleTimeString() });
+            if (alerts.length > 7) alerts.pop();
+            renderFeed();
+        }
+        setTimeout(() => addAlert("Welcome to Wealthfront-mobile!"), 500);
+        // Security tips
+        const tips = ["🔐 Enable two‑factor authentication.", "📱 Avoid public Wi‑Fi for banking.", "⚠️ Never share OTP with anyone.",
+            "💡 Set up transaction alerts.", "🛡️ Update password regularly."
+        ];
+        document.getElementById('newTipBtn')?.addEventListener('click', () => {
+            document.getElementById('securityTipText').innerHTML = tips[Math.floor(Math.random() * tips.length)];
+        });
+        // News fetch
+        async function fetchNews() {
+            const grid = document.getElementById('newsGrid');
+            grid.innerHTML = '<div class="col-span-full text-center py-4">Loading news...</div>';
+            try {
+                const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(
+                'https://finance.yahoo.com/news/rssindex'));
+                const t = await r.text();
+                const parser = new DOMParser(),
+                    doc = parser.parseFromString(t, 'text/xml'),
+                    items = doc.querySelectorAll('item');
+                let html = '';
+                for (let i = 0; i < Math.min(items.length, 3); i++) {
+                    const title = items[i].querySelector('title')?.textContent || '',
+                        link = items[i].querySelector('link')?.textContent || '#';
+                    html +=
+                        `<div class="bg-white p-4 rounded-xl shadow-sm border"><h3 class="font-semibold">${title.substring(0,80)}</h3><a href="${link}" target="_blank" class="text-emerald-600 text-sm mt-2 inline-block">Read more →</a></div>`;
+                }
+                grid.innerHTML = html;
+            } catch (e) {
+                grid.innerHTML = '<div class="col-span-full text-center text-red-500">Could not load news</div>';
+            }
+        }
+        fetchNews();
+        document.getElementById('refreshNewsBtn')?.addEventListener('click', fetchNews);
+    </script>
+</body>
+</html>

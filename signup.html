@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Wealthfront-mobile | Create Account</title>
+    <meta name="description" content="Open your Wealthfront-mobile account today. Secure, fast, and globally connected.">
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js">
+    </script>
+
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a1a1a 0%, #0d2b2b 30%, #1a4a4a 60%, #0d2b2b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(2px 2px at 20% 30%, rgba(16, 185, 129, 0.15), transparent),
+                radial-gradient(2px 2px at 40% 70%, rgba(16, 185, 129, 0.10), transparent),
+                radial-gradient(2px 2px at 60% 20%, rgba(16, 185, 129, 0.15), transparent),
+                radial-gradient(2px 2px at 80% 50%, rgba(16, 185, 129, 0.10), transparent),
+                radial-gradient(2px 2px at 10% 80%, rgba(16, 185, 129, 0.12), transparent),
+                radial-gradient(2px 2px at 90% 90%, rgba(16, 185, 129, 0.08), transparent);
+            background-size: 200px 200px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .custom-logo-svg {
+            transition: transform 0.3s ease;
+        }
+        .custom-logo-svg:hover {
+            transform: scale(1.05);
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            border-radius: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-field {
+            transition: all 0.25s ease;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            color: #0f172a;
+            font-size: 0.95rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            width: 100%;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #10b981;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12), 0 4px 12px rgba(16, 185, 129, 0.08);
+        }
+        .input-field::placeholder {
+            color: #94a3b8;
+        }
+        .input-field:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .input-label .required {
+            color: #ef4444;
+            margin-left: 0.2rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            padding: 0.9rem;
+            border-radius: 1rem;
+            color: white;
+            width: 100%;
+            font-size: 1rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -8px rgba(16, 185, 129, 0.45);
+        }
+        .btn-primary:active {
+            transform: translateY(0px);
+        }
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .btn-primary:hover::after {
+            opacity: 1;
+        }
+
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            transition: all 0.3s ease;
+            border-radius: 1rem;
+            padding: 2rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            background: #fafbfc;
+        }
+        .upload-area:hover {
+            border-color: #10b981;
+            background: #f0fdf4;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -8px rgba(16, 185, 129, 0.15);
+        }
+        .upload-area.dragover {
+            border-color: #10b981;
+            background: #ecfdf5;
+            transform: scale(1.01);
+        }
+
+        .section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 1.25rem;
+        }
+
+        .toast {
+            animation: slideInRight 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(40px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        select.input-field {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.5rem;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 640px) {
+            .form-card {
+                padding: 1.5rem !important;
+            }
+            body {
+                padding: 0.75rem;
+            }
+        }
+
+        .input-group {
+            position: relative;
+        }
+        .input-group .input-field {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toastContainer" class="fixed top-6 right-6 z-[10000] space-y-3 max-w-sm w-full"></div>
+
+    <div class="w-full max-w-4xl mx-auto relative z-10">
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm text-white/80 px-4 py-1.5 rounded-full text-xs font-medium border border-white/10">
+            </div>
+        </div>
+
+        <div class="form-card p-6 md:p-8 lg:p-10">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="custom-logo-svg w-12 h-12 flex-shrink-0">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#10B981" />
+                                <stop offset="100%" stop-color="#059669" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="20" cy="20" r="20" fill="url(#logoGrad)" />
+                        <ellipse cx="20" cy="20" rx="8" ry="12" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9" />
+                        <ellipse cx="20" cy="20" rx="12" ry="8" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9" />
+                        <line x1="20" y1="8" x2="20" y2="32" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                        <line x1="8" y1="20" x2="32" y2="20" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                        <rect x="15" y="17" width="10" height="8" rx="1" fill="white" fill-opacity="0.95" />
+                        <rect x="18" y="12" width="4" height="5" fill="white" fill-opacity="0.95" />
+                        <line x1="17" y1="18" x2="17" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                        <line x1="23" y1="18" x2="23" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                        <line x1="20" y1="18" x2="20" y2="24" stroke="#064E3B" stroke-width="0.8" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-800 tracking-tight">Welcome to <span class="text-emerald-600">Wealthfront-mobile</span></h1>
+                    <p class="text-gray-500 text-sm mt-0.5">Open your account in minutes — secure, fast, and globally connected</p>
+                </div>
+            </div>
+
+            <form id="signupForm">
+                <!-- Profile Picture Upload -->
+                <div class="mb-6">
+                    <label class="input-label">Profile Picture / Selfie <span class="required">*</span></label>
+                    <div class="upload-area rounded-xl p-6 text-center cursor-pointer" id="uploadArea">
+                        <input type="file" id="profilePhoto" accept="image/png, image/jpeg, image/gif" class="hidden">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-300 mb-3 block transition-colors group-hover:text-emerald-500"></i>
+                        <p class="text-gray-600 text-sm font-medium">Click to upload your photo</p>
+                        <p class="text-gray-400 text-xs mt-1">PNG, JPG, GIF • Max 5MB</p>
+                        <div id="fileNameDisplay" class="text-emerald-600 text-sm font-medium mt-2 hidden"></div>
+                    </div>
+                </div>
+
+                <!-- Personal Details -->
+                <div class="section-title"><i class="fas fa-user mr-2 text-emerald-500"></i>Personal Details</div>
+                <div class="grid md:grid-cols-2 gap-5 mb-6">
+                    <div class="input-group">
+                        <label class="input-label">First Name <span class="required">*</span></label>
+                        <input type="text" id="firstName" placeholder="John" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Last Name <span class="required">*</span></label>
+                        <input type="text" id="lastName" placeholder="Doe" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Phone Number</label>
+                        <input type="tel" id="phone" placeholder="+1 234 567 8900" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Email Address <span class="required">*</span></label>
+                        <input type="email" id="email" placeholder="john.doe@example.com" class="input-field">
+                    </div>
+                    <div class="input-group md:col-span-2">
+                        <label class="input-label">Country of Residence <span class="required">*</span></label>
+                        <select id="country" class="input-field">
+                            <option value="">Select your country</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Banking Details -->
+                <div class="section-title"><i class="fas fa-university mr-2 text-emerald-500"></i>Banking Details</div>
+                <div class="space-y-5">
+                    <div>
+                        <label class="input-label">Account Type <span class="required">*</span></label>
+                        <select id="accountType" class="input-field">
+                            <option value="checking">Checking Account</option>
+                            <option value="savings">Savings Account</option>
+                            <option value="business">Business Account</option>
+                            <option value="premium">Premium Account</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="input-label">Password <span class="required">*</span></label>
+                        <input type="password" id="password" placeholder="Create a strong password" class="input-field">
+                        <p class="text-xs text-gray-400 mt-1.5">Must be at least 8 characters</p>
+                    </div>
+                    <div>
+                        <label class="input-label">Confirm Password <span class="required">*</span></label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm your password" class="input-field">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary mt-8">
+                    <i class="fas fa-user-plus mr-2"></i> Create Account
+                </button>
+
+                <p class="text-center text-gray-500 text-sm mt-5">
+                    Already have an account? <a href="login.html" class="text-emerald-600 font-semibold hover:text-emerald-700 transition hover:underline">Sign In</a>
+                </p>
+            </form>
+        </div>
+
+        <div class="text-center mt-6">
+            <p class="text-white/50 text-xs flex items-center justify-center gap-4">
+                <span><i class="fas fa-shield-alt mr-1 text-emerald-400"></i> Bank‑grade security</span>
+                <span class="w-px h-4 bg-white/20"></span>
+                <span><i class="fas fa-lock mr-1 text-emerald-400"></i> 256‑bit encryption</span>
+                <span class="w-px h-4 bg-white/20"></span>
+                <span><i class="fas fa-globe mr-1 text-emerald-400"></i> Global reach</span>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ALL COUNTRIES ====================
+        const allCountries = [
+            "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia",
+            "Austria",
+            "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan",
+            "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi",
+            "Cabo Verde", "Cambodia",
+            "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo",
+            "Costa Rica",
+            "Côte d'Ivoire", "Croatia", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominica",
+            "Dominican Republic", "Ecuador",
+            "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland",
+            "France",
+            "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau",
+            "Guyana", "Haiti", "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland",
+            "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan",
+            "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg",
+            "Madagascar",
+            "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico",
+            "Micronesia",
+            "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal",
+            "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman",
+            "Pakistan",
+            "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal",
+            "Qatar",
+            "Romania", "Russia", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines",
+            "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia",
+            "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands",
+            "Somalia", "South Africa",
+            "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria",
+            "Taiwan",
+            "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia",
+            "Turkey", "Turkmenistan",
+            "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay",
+            "Uzbekistan", "Vanuatu", "Vatican City",
+            "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"
+        ];
+        const countrySelect = document.getElementById('country');
+        allCountries.forEach(c => { const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            countrySelect.appendChild(opt); });
+
+        // -------------------- 🔥 FIREBASE CONFIG (YOUR ACTUAL CONFIG) --------------------
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyhJXJO3Ir7-sttb_pippKmlx8sN0TOpA",
+            authDomain: "nexabank-472c3.firebaseapp.com",
+            projectId: "nexabank-472c3",
+            storageBucket: "nexabank-472c3.firebasestorage.app",
+            messagingSenderId: "401793559266",
+            appId: "1:401793559266:web:66dec81ac33fd731ea4cbb"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ----------------------------
+        // Toast notifications
+        // ----------------------------
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'border-emerald-500 bg-emerald-50' : 'border-amber-500 bg-amber-50';
+            const icon = type === 'success' ? 'fa-check-circle text-emerald-500' : 'fa-exclamation-triangle text-amber-500';
+            toast.className =
+                `toast bg-white shadow-xl rounded-xl px-5 py-4 flex items-start gap-3 border-l-4 ${bg} max-w-sm`;
+            toast.innerHTML =
+                `<i class="fas ${icon} text-lg mt-0.5"></i><span class="text-sm text-gray-700 flex-1">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4500);
+        }
+
+        // ----------------------------
+        // Profile picture upload
+        // ----------------------------
+        const uploadArea = document.getElementById('uploadArea');
+        const profilePhotoInput = document.getElementById('profilePhoto');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        let profilePhotoData = null;
+
+        uploadArea.addEventListener('click', () => profilePhotoInput.click());
+        uploadArea.addEventListener('dragover', (e) => { e.preventDefault();
+            uploadArea.classList.add('dragover'); });
+        uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                profilePhotoInput.files = e.dataTransfer.files;
+                profilePhotoInput.dispatchEvent(new Event('change'));
+            }
+        });
+
+        profilePhotoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('File too large. Max 5MB.', 'error');
+                    return;
+                }
+                const allowedTypes = ['image/png', 'image/jpeg', 'image/gif'];
+                if (!allowedTypes.includes(file.type)) {
+                    showToast('Please upload PNG, JPG, or GIF file.', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    profilePhotoData = ev.target.result;
+                    fileNameDisplay.textContent = `✓ ${file.name}`;
+                    fileNameDisplay.classList.remove('hidden');
+                    showToast('Profile photo uploaded successfully!', 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // ----------------------------
+        // Firebase Firestore operations
+        // ----------------------------
+        async function userExists(email) {
+            const snapshot = await db.collection('users').where('email', '==', email).get();
+            return !snapshot.empty;
+        }
+
+        async function createUser(userData) {
+            const docRef = db.collection('users').doc(userData.id);
+            await docRef.set(userData);
+            // verify write succeeded
+            const doc = await docRef.get();
+            if (!doc.exists) {
+                throw new Error('Document was not created after set()');
+            }
+            console.log('✅ User document created:', userData.id);
+            return userData.id;
+        }
+
+        // ----------------------------
+        // Signup form submission
+        // ----------------------------
+        const signupForm = document.getElementById('signupForm');
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const country = document.getElementById('country').value;
+            const accountType = document.getElementById('accountType').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!firstName || !lastName || !email || !country || !password || !confirmPassword) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+            if (!email.includes('@') || !email.includes('.')) {
+                showToast('Please enter a valid email address', 'error');
+                return;
+            }
+            if (password.length < 8) {
+                showToast('Password must be at least 8 characters', 'error');
+                return;
+            }
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+
+            try {
+                const exists = await userExists(email);
+                if (exists) {
+                    showToast('An account with this email already exists. Please sign in.', 'error');
+                    return;
+                }
+
+                const newId = 'u' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const fullName = `${firstName} ${lastName}`;
+                const newUser = {
+                    id: newId,
+                    name: fullName,
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    password: password,
+                    phone: phone || '',
+                    country: country,
+                    accountType: accountType,
+                    profilePhoto: profilePhotoData || null,
+                    level: 1,
+                    balance: 0,
+                    currency: 'USD',
+                    kycStatus: 'pending',
+                    registeredAt: new Date().toISOString()
+                };
+
+                await createUser(newUser);
+
+                const sessionData = {
+                    email: email,
+                    name: fullName,
+                    id: newId,
+                    loggedIn: true,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem('nexabank_session', JSON.stringify(sessionData));
+                localStorage.setItem('nexabank_user', JSON.stringify({ email: email, name: fullName }));
+
+                showToast('Account created successfully! Redirecting to your dashboard...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'account.html';
+                }, 1500);
+            } catch (error) {
+                console.error('Error creating account:', error);
+                showToast('Something went wrong. Please try again.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

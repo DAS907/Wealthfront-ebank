@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Wealthfront-mobile | Currency Converter</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js">
+    </script>
+
+    <style>
+        * {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        body {
+            background: #f1f5f9;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: #0f172a;
+        }
+        body.dark-mode .bg-white {
+            background: #1e293b !important;
+        }
+        body.dark-mode .bg-gray-50 {
+            background: #0f172a !important;
+        }
+        body.dark-mode .text-gray-700,
+        body.dark-mode .text-gray-800,
+        body.dark-mode .text-gray-900 {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .text-gray-500,
+        body.dark-mode .text-gray-400 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .border-gray-200,
+        body.dark-mode .border-gray-100 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .bg-gray-100 {
+            background: #334155 !important;
+        }
+        body.dark-mode input,
+        body.dark-mode select {
+            background: #0f172a !important;
+            color: #e2e8f0 !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .shadow-sm {
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3) !important;
+        }
+        body.dark-mode .bg-emerald-50 {
+            background: #064e3b !important;
+        }
+        body.dark-mode .text-emerald-700 {
+            color: #6ee7b7 !important;
+        }
+        body.dark-mode .bg-red-50 {
+            background: #7f1d1d !important;
+        }
+        body.dark-mode .text-red-700 {
+            color: #fca5a5 !important;
+        }
+        body.dark-mode .bg-amber-50 {
+            background: #78350f !important;
+        }
+        body.dark-mode .text-amber-700 {
+            color: #fcd34d !important;
+        }
+
+        .custom-logo-svg {
+            transition: transform 0.2s ease;
+        }
+        .custom-logo-svg:hover {
+            transform: scale(1.02);
+        }
+
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+        }
+
+        select option {
+            background: white;
+            color: #0f172a;
+        }
+        body.dark-mode select option {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        .rate-live {
+            color: #10b981 !important;
+        }
+        body.dark-mode .rate-live {
+            color: #6ee7b7 !important;
+        }
+
+        .rate-unavailable {
+            color: #ef4444 !important;
+        }
+        body.dark-mode .rate-unavailable {
+            color: #f87171 !important;
+        }
+
+        .disabled-reason {
+            font-size: 0.7rem;
+            color: #ef4444;
+            margin-top: 4px;
+            display: none;
+        }
+        .disabled-reason.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-gray-200 fixed w-full z-30 top-0 transition-colors duration-300">
+        <div class="px-4 md:px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="account.html" class="flex items-center gap-3">
+                    <div class="custom-logo-svg w-8 h-8">
+                        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                            <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs>
+                            <circle cx="20" cy="20" r="20" fill="url(#logoGrad)"/>
+                            <ellipse cx="20" cy="20" rx="8" ry="12" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9"/>
+                            <ellipse cx="20" cy="20" rx="12" ry="8" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9"/>
+                            <line x1="20" y1="8" x2="20" y2="32" stroke="white" stroke-width="1.2" stroke-opacity="0.7"/>
+                            <line x1="8" y1="20" x2="32" y2="20" stroke="white" stroke-width="1.2" stroke-opacity="0.7"/>
+                            <rect x="15" y="17" width="10" height="8" rx="1" fill="white" fill-opacity="0.95"/>
+                            <rect x="18" y="12" width="4" height="5" fill="white" fill-opacity="0.95"/>
+                            <line x1="17" y1="18" x2="17" y2="24" stroke="#064E3B" stroke-width="0.8"/>
+                            <line x1="23" y1="18" x2="23" y2="24" stroke="#064E3B" stroke-width="0.8"/>
+                            <line x1="20" y1="18" x2="20" y2="24" stroke="#064E3B" stroke-width="0.8"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-xl text-gray-800 transition-colors duration-300">Wealthfront<span class="text-emerald-600">-mobile</span></span>
+                </a>
+                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full ml-2 transition-colors duration-300">Convert</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 bg-gray-100 rounded-full px-3 py-1.5 transition-colors duration-300">
+                    <i class="fas fa-user-circle text-emerald-600 text-xl"></i>
+                    <span id="userNameDisplay" class="text-sm font-medium text-gray-700 transition-colors duration-300">Loading...</span>
+                </div>
+                <a href="account.html" class="text-sm text-gray-500 hover:text-gray-700 transition"><i class="fas fa-arrow-left"></i> <span class="hidden md:inline">Back</span></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-20 pb-8 px-4 md:px-6 max-w-3xl mx-auto">
+
+        <!-- Page Header -->
+        <div class="mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 transition-colors duration-300">💱 Currency Converter</h1>
+            <p class="text-gray-500 text-sm mt-1">Convert your entire balance to another currency at live market rates</p>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6 transition-colors duration-300">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Your Current Balance</p>
+                    <p class="text-2xl font-bold text-gray-800 transition-colors duration-300" id="currentBalance">USD 0.00</p>
+                    <p class="text-xs text-gray-400 mt-1" id="accountNumber">Account #: ---</p>
+                </div>
+                <div class="bg-emerald-100 rounded-full px-4 py-2 transition-colors duration-300">
+                    <span class="text-emerald-700 font-bold text-lg" id="currentCurrencyCode">USD</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conversion Form -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6 transition-colors duration-300">
+
+            <!-- Target Currency Selector -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 transition-colors duration-300 mb-2">
+                    <i class="fas fa-arrow-right text-emerald-500 mr-1"></i> Convert to
+                </label>
+                <select id="targetCurrency" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-lg font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors duration-300">
+                    <option value="">Select currency...</option>
+                </select>
+                <p class="text-xs text-gray-400 mt-1" id="targetCurrencyHint">Select a different currency to convert your balance</p>
+            </div>
+
+            <!-- Live Rate Display -->
+            <div class="bg-gray-50 rounded-xl p-4 mb-6 transition-colors duration-300">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-sm text-gray-500">Current Rate</p>
+                        <p class="text-lg font-mono font-bold transition-colors duration-300" id="liveRateDisplay">
+                            <span class="text-gray-400">Select target currency</span>
+                        </p>
+                    </div>
+                    <button id="refreshRateBtn" class="text-emerald-600 hover:text-emerald-700 transition text-sm">
+                        <i class="fas fa-sync-alt mr-1"></i> Refresh
+                    </button>
+                </div>
+                <div class="text-xs text-gray-400 mt-1" id="rateLastUpdated">—</div>
+            </div>
+
+            <!-- Conversion Preview -->
+            <div class="bg-emerald-50 rounded-xl p-5 border border-emerald-200 transition-colors duration-300">
+                <p class="text-sm font-medium text-emerald-700 transition-colors duration-300 mb-3">📊 Conversion Preview</p>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600 transition-colors duration-300">Gross Amount</span>
+                        <span class="font-medium text-gray-800 transition-colors duration-300" id="previewGross">—</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600 transition-colors duration-300">Bank Fee (3.0%)</span>
+                        <span class="font-medium text-red-500" id="previewFee">—</span>
+                    </div>
+                    <div class="border-t border-emerald-200 pt-2 flex justify-between">
+                        <span class="font-semibold text-gray-800 transition-colors duration-300">You'll Receive</span>
+                        <span class="font-bold text-lg text-emerald-700 transition-colors duration-300" id="previewNet">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Convert Button -->
+            <button id="convertBtn" class="w-full mt-6 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold py-3.5 rounded-xl hover:shadow-lg transition-all transform hover:scale-[1.01] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                <i class="fas fa-exchange-alt mr-2"></i> Convert Entire Balance
+            </button>
+            <div id="disabledReason" class="disabled-reason text-center text-xs mt-1 text-red-500"></div>
+            <p class="text-xs text-center text-gray-400 mt-2" id="convertNote">This will convert your entire balance to the selected currency</p>
+        </div>
+
+        <!-- Info Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 transition-colors duration-300">
+            <div class="flex items-start gap-3">
+                <i class="fas fa-info-circle text-emerald-500 text-lg mt-0.5"></i>
+                <div>
+                    <h4 class="font-medium text-gray-800 transition-colors duration-300">How It Works</h4>
+                    <ul class="text-sm text-gray-500 space-y-1 mt-1">
+                        <li>• <span class="font-medium">Live rates</span> from global markets (updated every 60s)</li>
+                        <li>• <span class="font-medium">3.0% bank fee</span> applied to the gross converted amount</li>
+                        <li>• Your <span class="font-medium">entire balance</span> will be converted at once</li>
+                        <li>• A transaction record will be saved for your reference</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Conversions -->
+        <div class="mt-6">
+            <h3 class="font-bold text-gray-800 transition-colors duration-300 text-sm mb-2"><i class="fas fa-clock text-emerald-500 mr-1"></i> Recent Conversions</h3>
+            <div id="recentConversions" class="space-y-2">
+                <p class="text-gray-400 text-sm">No recent conversions</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-[20000] flex items-center justify-center hidden modal-overlay">
+        <div class="bg-white rounded-2xl max-w-md w-full mx-4 p-6 shadow-2xl transition-colors duration-300">
+            <div class="flex items-start gap-3">
+                <i class="fas fa-exclamation-triangle text-amber-500 text-xl mt-1"></i>
+                <div class="flex-1">
+                    <h3 class="text-lg font-bold text-gray-800 transition-colors duration-300">Confirm Conversion</h3>
+                    <p class="text-gray-600 text-sm mt-1">You are about to convert your entire balance.</p>
+                    <div class="bg-gray-50 rounded-xl p-3 mt-3 space-y-1 text-sm transition-colors duration-300">
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">From</span>
+                            <span class="font-medium text-gray-800 transition-colors duration-300" id="confirmFrom">—</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">To</span>
+                            <span class="font-medium text-gray-800 transition-colors duration-300" id="confirmTo">—</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Fee (3%)</span>
+                            <span class="font-medium text-red-500" id="confirmFee">—</span>
+                        </div>
+                        <div class="flex justify-between border-t border-gray-200 pt-2">
+                            <span class="text-gray-500 font-semibold">You'll receive</span>
+                            <span class="font-bold text-emerald-700 transition-colors duration-300" id="confirmNet">—</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-amber-700 mt-3"><i class="fas fa-info-circle mr-1"></i> This action cannot be undone.</p>
+                    <div class="flex gap-3 mt-4">
+                        <button id="cancelConfirmBtn" class="flex-1 bg-gray-200 text-gray-700 py-2.5 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                        <button id="confirmConvertBtn" class="flex-1 bg-emerald-600 text-white py-2.5 rounded-lg hover:bg-emerald-700 transition">Confirm</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ======================== FIREBASE CONFIG ========================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyhJXJO3Ir7-sttb_pippKmlx8sN0TOpA",
+            authDomain: "nexabank-472c3.firebaseapp.com",
+            projectId: "nexabank-472c3",
+            storageBucket: "nexabank-472c3.firebasestorage.app",
+            messagingSenderId: "401793559266",
+            appId: "1:401793559266:web:66dec81ac33fd731ea4cbb"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ======================== STATE ========================
+        let currentUser = null;
+        let currentRate = null;
+        let rateTimestamp = null;
+        let refreshInterval = null;
+        let isRateLive = false;
+        let lastSuccessfulRate = null;
+        let lastSuccessfulPair = null;
+
+        const FEE_PERCENT = 3.0;
+
+        // ======================== ALL CURRENCIES ========================
+        const allCurrencies = [
+            "USD", "EUR", "GBP", "JPY", "CNY", "AUD", "CAD", "CHF", "HKD", "SGD",
+            "SEK", "NOK", "DKK", "PLN", "INR", "RUB", "ZAR", "TRY", "BRL", "MXN",
+            "KRW", "IDR", "MYR", "PHP", "THB", "VND", "AED", "SAR", "ILS", "KWD",
+            "QAR", "OMR", "BHD", "JOD", "EGP", "NGN", "KES", "GHS", "TZS", "UGX",
+            "ZMW", "MAD", "DZD", "TND", "LYD", "SDG", "MUR", "SCR", "ETB", "XOF",
+            "XAF", "BWP", "NAD", "SZL", "LSL", "ZWL", "PKR", "BDT", "LKR", "NPR",
+            "MVR", "AFN", "KZT", "UZS", "TMT", "GEL", "AZN", "AMD", "BYN", "MDL",
+            "UAH", "RON", "BGN", "HRK", "RSD", "MKD", "ALL", "ISK", "CZK", "HUF",
+            "FJD", "PGK", "SBD", "VUV", "WST", "TOP", "NZD", "XPF", "CUP", "DOP",
+            "HTG", "JMD", "TTD", "BBD", "BSD", "BZD", "KYD", "ANG", "AWG", "GYD",
+            "SRD", "BOB", "CLP", "COP", "PEN", "UYU", "PYG", "ARS", "VES", "CRC",
+            "NIO", "PAB", "SVC", "GTQ", "HNL", "MZN", "AOA", "CVE", "STN", "GMD",
+            "SLL", "LRD", "GNF", "BIF", "RWF", "MWK", "MGA", "SOS", "DJF", "ERN",
+            "SSP", "MRU", "KMF", "YER", "IQD", "SYP", "LBP"
+        ].sort();
+
+        // ======================== SESSION ========================
+        function loadUserSession() {
+            const session = localStorage.getItem('nexabank_session');
+            if (session) {
+                try {
+                    const parsed = JSON.parse(session);
+                    if (parsed.loggedIn) currentUser = parsed;
+                } catch (e) {}
+            }
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            return true;
+        }
+
+        async function getCurrentUserData() {
+            if (!currentUser || !currentUser.email) {
+                alert('Session error. Please login again.');
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const snapshot = await db.collection('users').where('email', '==', currentUser.email).get();
+                if (snapshot.empty) {
+                    alert('User not found. Please login again.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                const doc = snapshot.docs[0];
+                const data = doc.data();
+                currentUser.id = doc.id;
+                currentUser.name = data.name;
+                currentUser.balance = typeof data.balance === 'number' ? data.balance : 0;
+                currentUser.currency = data.currency || 'USD';
+                currentUser.accountNumber = data.accountNumber || 'N/A';
+
+                document.getElementById('userNameDisplay').innerText = currentUser.name || currentUser.email.split('@')[0];
+                updateUI();
+                populateCurrencySelect();
+                await fetchExchangeRate();
+            } catch (error) {
+                console.error('Error loading user:', error);
+                alert('Could not load your profile. Please refresh.');
+            }
+        }
+
+        // ======================== UI UPDATE ========================
+        function updateUI() {
+            const balance = currentUser.balance || 0;
+            const currency = currentUser.currency || 'USD';
+            document.getElementById('currentBalance').innerHTML =
+                `${currency} ${balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('currentCurrencyCode').innerText = currency;
+            document.getElementById('accountNumber').innerText = `Account #: ${currentUser.accountNumber}`;
+            updatePreview();
+        }
+
+        // ======================== POPULATE CURRENCY SELECT ========================
+        function populateCurrencySelect() {
+            const select = document.getElementById('targetCurrency');
+            const current = currentUser.currency || 'USD';
+            select.innerHTML = '<option value="">Select currency...</option>';
+            allCurrencies.forEach(code => {
+                if (code === current) return;
+                const opt = document.createElement('option');
+                opt.value = code;
+                opt.textContent = code;
+                select.appendChild(opt);
+            });
+        }
+
+        // ======================== FETCH EXCHANGE RATE (live only) ========================
+        async function fetchExchangeRate() {
+            const from = currentUser.currency || 'USD';
+            const to = document.getElementById('targetCurrency').value;
+            const rateDisplay = document.getElementById('liveRateDisplay');
+            const lastUpdated = document.getElementById('rateLastUpdated');
+
+            if (!to || to === from) {
+                rateDisplay.innerHTML = '<span class="text-gray-400">Select target currency</span>';
+                lastUpdated.innerText = '—';
+                currentRate = null;
+                isRateLive = false;
+                updatePreview();
+                return;
+            }
+
+            // Try live APIs
+            const liveRate = await fetchLiveRateWithTimeout(from, to, 5000);
+
+            if (liveRate !== null) {
+                currentRate = liveRate;
+                isRateLive = true;
+                lastSuccessfulRate = liveRate;
+                lastSuccessfulPair = `${from}_${to}`;
+                rateDisplay.innerHTML = `<span class="font-mono font-bold rate-live">1 ${from} = ${currentRate.toFixed(4)} ${to}</span>`;
+                lastUpdated.innerText = `✅ Live • Updated: ${new Date().toLocaleTimeString()}`;
+                updatePreview();
+                return;
+            }
+
+            // No live rate available
+            currentRate = null;
+            isRateLive = false;
+            rateDisplay.innerHTML = `<span class="font-mono font-bold rate-unavailable">⚠️ Rate currently unavailable</span>`;
+            lastUpdated.innerText = 'Please try again later';
+            updatePreview();
+        }
+
+        // ======================== FETCH LIVE RATE WITH TIMEOUT ========================
+        async function fetchLiveRateWithTimeout(from, to, timeoutMs) {
+            const apis = [
+                {
+                    name: 'exchangerate.host',
+                    url: `https://api.exchangerate.host/latest?base=${from}&symbols=${to}`
+                },
+                {
+                    name: 'frankfurter',
+                    url: `https://api.frankfurter.app/latest?from=${from}&to=${to}`
+                },
+                {
+                    name: 'exchangerate.host (alternative)',
+                    url: `https://api.exchangerate.host/convert?from=${from}&to=${to}`
+                }
+            ];
+
+            for (const api of apis) {
+                try {
+                    const rate = await fetchWithTimeout(api.url, timeoutMs);
+                    if (rate !== null && rate > 0) {
+                        console.log(`✅ Rate fetched from ${api.name}: ${rate}`);
+                        return rate;
+                    }
+                } catch (e) {
+                    console.warn(`❌ API ${api.name} failed:`, e.message);
+                }
+            }
+
+            // Proxy fallback as final attempt
+            try {
+                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://api.exchangerate.host/latest?base=${from}&symbols=${to}`)}`;
+                const response = await fetch(proxyUrl, { signal: AbortSignal.timeout(timeoutMs) });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.rates && data.rates[to] && data.rates[to] > 0) {
+                        console.log(`✅ Rate fetched via proxy: ${data.rates[to]}`);
+                        return data.rates[to];
+                    }
+                }
+            } catch (e) {
+                console.warn('❌ Proxy fallback failed:', e.message);
+            }
+
+            return null;
+        }
+
+        // ======================== FETCH WITH TIMEOUT ========================
+        async function fetchWithTimeout(url, timeoutMs) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+            try {
+                const response = await fetch(url, {
+                    signal: controller.signal,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.rates) {
+                    const targetCurrency = Object.keys(data.rates)[0];
+                    if (targetCurrency && data.rates[targetCurrency] > 0) {
+                        return data.rates[targetCurrency];
+                    }
+                } else if (data.result !== undefined) {
+                    if (data.result > 0) return data.result;
+                }
+
+                return null;
+            } catch (error) {
+                clearTimeout(timeoutId);
+                throw error;
+            }
+        }
+
+        // ======================== UPDATE PREVIEW ========================
+        function updatePreview() {
+            const from = currentUser.currency || 'USD';
+            const to = document.getElementById('targetCurrency').value;
+            const balance = currentUser.balance || 0;
+            const previewGross = document.getElementById('previewGross');
+            const previewFee = document.getElementById('previewFee');
+            const previewNet = document.getElementById('previewNet');
+            const convertBtn = document.getElementById('convertBtn');
+            const disabledReason = document.getElementById('disabledReason');
+
+            disabledReason.classList.remove('visible');
+            disabledReason.innerText = '';
+
+            if (!to || to === from || !currentRate || balance <= 0 || !isRateLive) {
+                previewGross.textContent = '—';
+                previewFee.textContent = '—';
+                previewNet.textContent = '—';
+                convertBtn.disabled = true;
+
+                if (!to || to === from) {
+                    disabledReason.innerText = 'Select a different currency';
+                    disabledReason.classList.add('visible');
+                } else if (!currentRate || !isRateLive) {
+                    disabledReason.innerText = '⚠️ Rate currently unavailable. Please try refreshing.';
+                    disabledReason.classList.add('visible');
+                } else if (balance <= 0) {
+                    disabledReason.innerText = 'Your balance is zero';
+                    disabledReason.classList.add('visible');
+                }
+                return;
+            }
+
+            const gross = balance * currentRate;
+            const fee = gross * (FEE_PERCENT / 100);
+            const net = gross - fee;
+
+            previewGross.textContent = `${to} ${gross.toFixed(2)}`;
+            previewFee.textContent = `${to} ${fee.toFixed(2)}`;
+            previewNet.textContent = `${to} ${net.toFixed(2)}`;
+
+            convertBtn.disabled = (net <= 0);
+        }
+
+        // ======================== CONFIRMATION MODAL ========================
+        function showConfirmation() {
+            const to = document.getElementById('targetCurrency').value;
+            const balance = currentUser.balance || 0;
+            const gross = balance * currentRate;
+            const fee = gross * (FEE_PERCENT / 100);
+            const net = gross - fee;
+
+            document.getElementById('confirmFrom').textContent = `${currentUser.currency} ${balance.toFixed(2)}`;
+            document.getElementById('confirmTo').textContent = `${to} ${net.toFixed(2)}`;
+            document.getElementById('confirmFee').textContent = `${to} ${fee.toFixed(2)}`;
+            document.getElementById('confirmNet').textContent = `${to} ${net.toFixed(2)}`;
+
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        // ======================== PERFORM CONVERSION ========================
+        async function performConversion() {
+            const to = document.getElementById('targetCurrency').value;
+            const balance = currentUser.balance || 0;
+            const gross = balance * currentRate;
+            const fee = gross * (FEE_PERCENT / 100);
+            const net = gross - fee;
+
+            try {
+                await db.collection('users').doc(currentUser.id).update({
+                    balance: net,
+                    currency: to
+                });
+
+                await db.collection('transactions').add({
+                    userId: currentUser.id,
+                    type: `Currency Conversion: ${currentUser.currency} → ${to}`,
+                    amount: net,
+                    currency: to,
+                    date: new Date().toISOString(),
+                    description: `Converted ${currentUser.currency} ${balance.toFixed(2)} to ${to} ${net.toFixed(2)} (fee: ${to} ${fee.toFixed(2)})`
+                });
+
+                currentUser.balance = net;
+                currentUser.currency = to;
+
+                document.getElementById('confirmModal').classList.add('hidden');
+
+                updateUI();
+                populateCurrencySelect();
+                document.getElementById('targetCurrency').value = '';
+                await fetchExchangeRate();
+                await loadRecentConversions();
+
+                alert(`✅ Successfully converted to ${to} ${net.toFixed(2)}`);
+
+            } catch (error) {
+                console.error('Conversion error:', error);
+                alert('Conversion failed. Please try again.');
+            }
+        }
+
+        // ======================== LOAD RECENT CONVERSIONS ========================
+        async function loadRecentConversions() {
+            if (!currentUser || !currentUser.id) return;
+            try {
+                const snap = await db.collection('transactions')
+                    .where('userId', '==', currentUser.id)
+                    .where('type', '>=', 'Currency Conversion')
+                    .orderBy('date', 'desc')
+                    .limit(5)
+                    .get();
+
+                const container = document.getElementById('recentConversions');
+                if (snap.empty) {
+                    container.innerHTML = '<p class="text-gray-400 text-sm">No recent conversions</p>';
+                    return;
+                }
+
+                let html = '';
+                snap.forEach(doc => {
+                    const t = doc.data();
+                    const date = new Date(t.date);
+                    html += `
+                        <div class="flex justify-between items-center text-sm border-b border-gray-100 py-2 transition-colors duration-300">
+                            <div>
+                                <span class="text-gray-600 transition-colors duration-300">${t.type}</span>
+                                <span class="text-xs text-gray-400 block">${date.toLocaleDateString()} ${date.toLocaleTimeString()}</span>
+                            </div>
+                            <span class="font-medium text-emerald-600">${t.currency} ${t.amount.toFixed(2)}</span>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } catch (e) {
+                console.error('Load recent conversions error:', e);
+            }
+        }
+
+        // ======================== DARK MODE ========================
+        function initDarkMode() {
+            const darkMode = localStorage.getItem('wealthfront_dark_mode') === 'true';
+            if (darkMode) {
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        // ======================== EVENT LISTENERS ========================
+        document.getElementById('targetCurrency').addEventListener('change', async function() {
+            if (this.value && this.value !== currentUser.currency) {
+                await fetchExchangeRate();
+            } else {
+                currentRate = null;
+                isRateLive = false;
+                document.getElementById('liveRateDisplay').innerHTML = '<span class="text-gray-400">Select target currency</span>';
+                updatePreview();
+            }
+        });
+
+        document.getElementById('refreshRateBtn').addEventListener('click', async function() {
+            const btn = this;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Loading...';
+            btn.disabled = true;
+            await fetchExchangeRate();
+            btn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i> Refresh';
+            btn.disabled = false;
+        });
+
+        document.getElementById('convertBtn').addEventListener('click', function() {
+            if (this.disabled) return;
+            if (!currentRate || !document.getElementById('targetCurrency').value) {
+                alert('Please select a target currency first');
+                return;
+            }
+            if ((currentUser.balance || 0) <= 0) {
+                alert('Your balance is zero. Nothing to convert.');
+                return;
+            }
+            if (!isRateLive) {
+                alert('Rate unavailable. Please try refreshing.');
+                return;
+            }
+            showConfirmation();
+        });
+
+        document.getElementById('cancelConfirmBtn').addEventListener('click', () => {
+            document.getElementById('confirmModal').classList.add('hidden');
+        });
+
+        document.getElementById('confirmConvertBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('confirmConvertBtn');
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+            await performConversion();
+            btn.disabled = false;
+            btn.textContent = 'Confirm';
+        });
+
+        document.getElementById('confirmModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) {
+                document.getElementById('confirmModal').classList.add('hidden');
+            }
+        });
+
+        // ======================== INIT ========================
+        async function init() {
+            if (!loadUserSession()) return;
+            initDarkMode();
+            await getCurrentUserData();
+            await loadRecentConversions();
+
+            refreshInterval = setInterval(async () => {
+                const to = document.getElementById('targetCurrency').value;
+                if (to && to !== currentUser.currency) {
+                    await fetchExchangeRate();
+                }
+            }, 60000);
+
+            setInterval(async () => {
+                if (currentUser && currentUser.id) {
+                    try {
+                        const doc = await db.collection('users').doc(currentUser.id).get();
+                        if (doc.exists) {
+                            const data = doc.data();
+                            if (data.balance !== currentUser.balance || data.currency !== currentUser.currency) {
+                                currentUser.balance = data.balance || 0;
+                                currentUser.currency = data.currency || 'USD';
+                                updateUI();
+                                if (document.getElementById('targetCurrency').value) {
+                                    await fetchExchangeRate();
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Refresh error:', e);
+                    }
+                }
+            }, 10000);
+        }
+
+        init();
+    </script>
+</body>
+</html>

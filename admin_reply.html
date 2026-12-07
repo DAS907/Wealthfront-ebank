@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Nexabank | Admin Chat Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        .chat-message-admin { background: #10b981; color: white; border-radius: 1.5rem 1.5rem 0.25rem 1.5rem; }
+        .chat-message-user { background: #f3f4f6; color: #1f2937; border-radius: 1.5rem 1.5rem 1.5rem 0.25rem; }
+        .chat-container { max-height: 55vh; overflow-y: auto; }
+        .user-list-item:hover { background: #f0fdf4; cursor: pointer; }
+        .user-list-item.active { background: #ecfdf5; border-left: 3px solid #10b981; }
+        .attachment-img { max-width: 200px; max-height: 150px; border-radius: 0.75rem; margin-top: 6px; cursor: pointer; }
+        .attachment-file { background: #eef2ff; padding: 6px 10px; border-radius: 20px; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; }
+        .custom-logo-svg { transition: transform 0.2s ease; }
+        .custom-logo-svg:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-gray-50 antialiased flex flex-col min-h-screen">
+
+    <nav class="bg-white border-b border-gray-200 fixed w-full z-30 top-0">
+        <div class="px-4 md:px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="custom-logo-svg w-8 h-8">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs>
+                        <circle cx="20" cy="20" r="20" fill="url(#logoGrad)"/>
+                        <ellipse cx="20" cy="20" rx="8" ry="12" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9"/>
+                        <ellipse cx="20" cy="20" rx="12" ry="8" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9"/>
+                        <line x1="20" y1="8" x2="20" y2="32" stroke="white" stroke-width="1.2" stroke-opacity="0.7"/>
+                        <line x1="8" y1="20" x2="32" y2="20" stroke="white" stroke-width="1.2" stroke-opacity="0.7"/>
+                        <rect x="15" y="17" width="10" height="8" rx="1" fill="white" fill-opacity="0.95"/>
+                        <rect x="18" y="12" width="4" height="5" fill="white" fill-opacity="0.95"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-xl text-gray-800">Nexa<span class="text-emerald-600">bank</span> <span class="text-sm bg-gray-200 px-2 py-0.5 rounded-full">Admin</span></span>
+            </div>
+            <button id="logoutAdminBtn" class="text-sm text-red-500 hover:text-red-700"><i class="fas fa-sign-out-alt"></i> Exit</button>
+        </div>
+    </nav>
+
+    <div id="adminContent" style="display: none;">
+        <div class="flex pt-16 flex-1">
+            <aside class="w-72 bg-white border-r border-gray-200 flex flex-col h-[calc(100vh-4rem)] sticky top-16">
+                <div class="p-4 border-b">
+                    <h3 class="font-semibold text-gray-700"><i class="fas fa-users mr-2 text-emerald-600"></i> Customers</h3>
+                    <p class="text-xs text-gray-400 mt-1">Select a user to start chatting</p>
+                </div>
+                <div id="userList" class="flex-1 overflow-y-auto p-2 space-y-1">
+                    <div class="text-gray-400 text-sm p-3">Loading users...</div>
+                </div>
+            </aside>
+
+            <main class="flex-1 flex flex-col h-[calc(100vh-4rem)]">
+                <div class="bg-white border-b px-5 py-3 flex items-center gap-3">
+                    <i class="fas fa-comment-dots text-emerald-600"></i>
+                    <h2 id="selectedUserName" class="font-bold text-gray-800">No user selected</h2>
+                    <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full ml-auto">Admin live</span>
+                </div>
+
+                <div id="chatMessages" class="chat-container flex-1 p-5 space-y-3 bg-gray-50 overflow-y-auto">
+                    <div class="text-center text-gray-400 text-sm">Select a customer from the left to start chatting.</div>
+                </div>
+
+                <div class="p-4 bg-white border-t">
+                    <div class="flex gap-2 flex-wrap">
+                        <input type="text" id="messageInput" placeholder="Type your reply..." class="flex-1 rounded-full border-gray-300 focus:border-emerald-500 focus:ring focus:ring-emerald-200 transition px-5 py-2.5 text-sm" disabled>
+                        <label class="bg-gray-200 hover:bg-gray-300 rounded-full px-4 py-2.5 cursor-pointer transition flex items-center gap-2 disabled:opacity-50">
+                            <i class="fas fa-paperclip text-gray-600"></i>
+                            <input type="file" id="fileInput" accept="image/*,application/pdf,text/plain,.doc,.docx,.xls,.xlsx" class="hidden" disabled>
+                        </label>
+                        <button id="sendBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-6 py-2.5 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" disabled><i class="fas fa-paper-plane"></i> Send</button>
+                    </div>
+                    <div id="filePreview" class="mt-2 text-xs text-gray-500 hidden"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // -------------------- FIREBASE CONFIG --------------------
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyhJXJO3Ir7-sttb_pippKmlx8sN0TOpA",
+            authDomain: "nexabank-472c3.firebaseapp.com",
+            projectId: "nexabank-472c3",
+            storageBucket: "nexabank-472c3.firebasestorage.app",
+            messagingSenderId: "401793559266",
+            appId: "1:401793559266:web:66dec81ac33fd731ea4cbb"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // -------------------- CONSTANTS --------------------
+        const ADMIN_ID = 'admin';
+        const ADMIN_PASSWORD = 'Racecar1.';
+        let allUsers = [];
+        let selectedUserId = null;
+        let authenticated = false;
+        let unsubscribeMessages = null;
+
+        // -------------------- AUTH --------------------
+        function checkAuth() {
+            if (authenticated) return true;
+            const pwd = prompt('Admin access required. Enter password:');
+            if (pwd === ADMIN_PASSWORD) {
+                authenticated = true;
+                document.getElementById('adminContent').style.display = 'block';
+                initAdmin();
+                return true;
+            } else {
+                alert('Wrong password. Access denied.');
+                window.location.href = 'login.html';
+                return false;
+            }
+        }
+
+        // -------------------- LOAD USERS FROM FIRESTORE --------------------
+        async function loadUsers() {
+            try {
+                const snapshot = await db.collection('users').get();
+                allUsers = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    // Exclude admin (if any) and only include real users
+                    if (data.id && data.id !== ADMIN_ID) {
+                        allUsers.push({ id: data.id, name: data.name, email: data.email });
+                    }
+                });
+                // Sort by name
+                allUsers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                renderUserList();
+                // If selected user is no longer in list, clear selection
+                if (selectedUserId && !allUsers.some(u => u.id === selectedUserId)) {
+                    selectedUserId = null;
+                    document.getElementById('selectedUserName').innerText = 'No user selected';
+                    document.getElementById('chatMessages').innerHTML = '<div class="text-center text-gray-400 text-sm py-8">Select a customer from the left to start chatting.</div>';
+                    disableInputs(true);
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        // -------------------- RENDER USER LIST WITH UNREAD COUNTS --------------------
+        function renderUserList() {
+            const container = document.getElementById('userList');
+            if (!container) return;
+            if (allUsers.length === 0) {
+                container.innerHTML = '<div class="text-gray-400 text-sm p-3">No registered customers yet.</div>';
+                return;
+            }
+            // We need unread counts – we'll query Firestore for each user (or we can listen globally)
+            // We'll fetch unread counts from Firestore on the fly – for simplicity, we'll query each user's unread messages.
+            // To avoid too many reads, we'll do it once when rendering.
+            // Better: we can listen to all chat messages for admin and aggregate.
+            // For performance, we'll use a single query: all messages where to == ADMIN_ID and read == false.
+            // Then we count per from userId.
+            db.collection('chat_messages')
+                .where('to', '==', ADMIN_ID)
+                .where('read', '==', false)
+                .get()
+                .then(snapshot => {
+                    const unreadCounts = {};
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        if (data.from && data.from !== ADMIN_ID) {
+                            unreadCounts[data.from] = (unreadCounts[data.from] || 0) + 1;
+                        }
+                    });
+                    // Now render the list
+                    const html = allUsers.map(user => {
+                        const unread = unreadCounts[user.id] || 0;
+                        const activeClass = selectedUserId === user.id ? 'active' : '';
+                        return `
+                            <div class="user-list-item p-3 rounded-lg transition ${activeClass}" data-user-id="${user.id}">
+                                <div class="flex justify-between items-center">
+                                    <div class="font-medium text-gray-800">${escapeHtml(user.name || user.email.split('@')[0])}</div>
+                                    ${unread ? `<span class="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">${unread}</span>` : ''}
+                                </div>
+                                <div class="text-xs text-gray-400 truncate">${escapeHtml(user.email)}</div>
+                            </div>
+                        `;
+                    }).join('');
+                    container.innerHTML = html;
+                    document.querySelectorAll('.user-list-item').forEach(el => {
+                        el.addEventListener('click', () => {
+                            const userId = el.getAttribute('data-user-id');
+                            selectUser(userId);
+                        });
+                    });
+                })
+                .catch(err => console.error('Error fetching unread counts:', err));
+        }
+
+        // -------------------- SELECT USER --------------------
+        function selectUser(userId) {
+            if (selectedUserId === userId) return;
+            // Unsubscribe from previous listener
+            if (unsubscribeMessages) {
+                unsubscribeMessages();
+                unsubscribeMessages = null;
+            }
+            selectedUserId = userId;
+            renderUserList(); // update active class
+            // Enable inputs
+            disableInputs(false);
+            const user = allUsers.find(u => u.id === userId);
+            document.getElementById('selectedUserName').innerText = user ? (user.name || user.email) : 'Selected User';
+            // Load messages for this user
+            listenToMessages(userId);
+            // Mark all messages from this user as read
+            markMessagesAsRead(userId);
+        }
+
+        // -------------------- LISTEN TO MESSAGES FOR SELECTED USER --------------------
+        function listenToMessages(userId) {
+            if (!userId) return;
+            // Listen to messages where (from == userId and to == ADMIN_ID) or (from == ADMIN_ID and to == userId)
+            // We'll use two queries and merge. Or we can use a collection group query? Not needed.
+            // We'll listen to messages where from or to is involved.
+            // We'll query where from == userId or to == userId, but Firestore doesn't support OR directly.
+            // We'll use two listeners and combine.
+            // Simpler: use a single query with 'in' on 'from' and then filter 'to' manually.
+            // We'll query where from in [userId, ADMIN_ID] and order by timestamp.
+            // Then filter where to is also userId or ADMIN_ID.
+            const q = db.collection('chat_messages')
+                .where('from', 'in', [userId, ADMIN_ID])
+                .orderBy('timestamp', 'asc');
+
+            unsubscribeMessages = q.onSnapshot((snapshot) => {
+                const msgs = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    // Filter to ensure the conversation involves the selected user
+                    if (data.to === userId || data.to === ADMIN_ID || data.from === userId || data.from === ADMIN_ID) {
+                        msgs.push(data);
+                    }
+                });
+                renderChat(msgs);
+                // After rendering, mark messages from user as read
+                markMessagesAsRead(userId);
+            }, (error) => {
+                console.error('Message listener error:', error);
+                // Fallback: poll
+                if (unsubscribeMessages) {
+                    unsubscribeMessages();
+                    unsubscribeMessages = null;
+                }
+                startPollingForMessages(userId);
+            });
+        }
+
+        // -------------------- POLLING FALLBACK --------------------
+        let pollInterval = null;
+        function startPollingForMessages(userId) {
+            if (pollInterval) clearInterval(pollInterval);
+            pollInterval = setInterval(async () => {
+                if (!userId) return;
+                try {
+                    const snapshot = await db.collection('chat_messages')
+                        .where('from', 'in', [userId, ADMIN_ID])
+                        .orderBy('timestamp', 'asc')
+                        .get();
+                    const msgs = [];
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        if (data.to === userId || data.to === ADMIN_ID || data.from === userId || data.from === ADMIN_ID) {
+                            msgs.push(data);
+                        }
+                    });
+                    renderChat(msgs);
+                    markMessagesAsRead(userId);
+                } catch (e) {
+                    console.error('Polling error:', e);
+                }
+            }, 2000);
+        }
+
+        // -------------------- MARK MESSAGES AS READ --------------------
+        async function markMessagesAsRead(userId) {
+            if (!userId) return;
+            try {
+                const snapshot = await db.collection('chat_messages')
+                    .where('from', '==', userId)
+                    .where('to', '==', ADMIN_ID)
+                    .where('read', '==', false)
+                    .get();
+                const batch = db.batch();
+                snapshot.forEach(doc => {
+                    batch.update(doc.ref, { read: true });
+                });
+                await batch.commit();
+                // Update unread counts in UI
+                renderUserList();
+            } catch (error) {
+                console.error('Error marking messages as read:', error);
+            }
+        }
+
+        // -------------------- RENDER CHAT --------------------
+        function renderChat(msgArray) {
+            const container = document.getElementById('chatMessages');
+            if (!container) return;
+            if (!msgArray || msgArray.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-400 text-sm py-8">No messages yet. Send a reply.</div>';
+                return;
+            }
+            // Sort by timestamp ascending (oldest first)
+            const sorted = [...msgArray].sort((a, b) => {
+                const ta = a.timestamp?.toMillis ? a.timestamp.toMillis() : new Date(a.timestamp).getTime();
+                const tb = b.timestamp?.toMillis ? b.timestamp.toMillis() : new Date(b.timestamp).getTime();
+                return ta - tb;
+            });
+            let html = '';
+            sorted.forEach(msg => {
+                const isFromAdmin = msg.from === ADMIN_ID;
+                const time = msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : new Date(msg.timestamp).toLocaleTimeString();
+                const date = msg.timestamp?.toDate ? msg.timestamp.toDate().toLocaleDateString() : new Date(msg.timestamp).toLocaleDateString();
+                let attachmentsHtml = '';
+                if (msg.attachments && msg.attachments.length) {
+                    attachmentsHtml = msg.attachments.map(att => formatAttachment(att)).join('');
+                }
+                html += `
+                    <div class="flex ${isFromAdmin ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[75%] ${isFromAdmin ? 'chat-message-admin' : 'chat-message-user'} px-4 py-2 shadow-sm">
+                            ${msg.content ? `<div class="text-sm break-words">${escapeHtml(msg.content)}</div>` : ''}
+                            ${attachmentsHtml}
+                            <div class="text-xs mt-1 opacity-70 ${isFromAdmin ? 'text-white' : 'text-gray-500'}">${date} ${time}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function formatAttachment(att) {
+            if (!att) return '';
+            if (att.type && att.type.startsWith('image/')) {
+                return `<div><img src="${att.data}" class="attachment-img" onclick="window.open('${att.data}')" alt="attachment"></div>`;
+            } else {
+                let icon = 'fa-file-alt';
+                if (att.type === 'application/pdf') icon = 'fa-file-pdf';
+                else if (att.type && att.type.includes('word')) icon = 'fa-file-word';
+                else if (att.type && att.type.includes('excel')) icon = 'fa-file-excel';
+                return `<div class="attachment-file"><i class="fas ${icon}"></i> <a href="${att.data}" download="${att.name}" class="text-blue-600 underline">${att.name}</a> (${Math.round(att.size/1024)} KB)</div>`;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // -------------------- SEND MESSAGE (ADMIN) --------------------
+        async function sendMessage() {
+            if (!selectedUserId) {
+                alert('Please select a customer first.');
+                return;
+            }
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+            const fileInput = document.getElementById('fileInput');
+            let attachments = [];
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('File too large (max 2MB).');
+                    return;
+                }
+                const dataUrl = await fileToBase64(file);
+                attachments.push({
+                    name: file.name,
+                    type: file.type,
+                    size: file.size,
+                    data: dataUrl
+                });
+            }
+            if (!content && attachments.length === 0) return;
+            const newMsg = {
+                from: ADMIN_ID,
+                to: selectedUserId,
+                content: content || '',
+                attachments: attachments,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                read: false
+            };
+            try {
+                await db.collection('chat_messages').add(newMsg);
+                // Clear input
+                input.value = '';
+                fileInput.value = '';
+                document.getElementById('filePreview').classList.add('hidden');
+                // The listener will update UI
+            } catch (error) {
+                console.error('Send message error:', error);
+                alert('Could not send message. Please try again.');
+            }
+        }
+
+        async function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // -------------------- UI HELPERS --------------------
+        function disableInputs(disabled) {
+            const input = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const fileInput = document.getElementById('fileInput');
+            if (input) input.disabled = disabled;
+            if (sendBtn) sendBtn.disabled = disabled;
+            if (fileInput) fileInput.disabled = disabled;
+        }
+
+        // -------------------- FILE PREVIEW --------------------
+        document.getElementById('fileInput')?.addEventListener('change', function(e) {
+            const preview = document.getElementById('filePreview');
+            if (this.files.length > 0) {
+                preview.innerHTML = `<i class="fas fa-paperclip"></i> Ready to send: ${this.files[0].name} (${Math.round(this.files[0].size/1024)} KB)`;
+                preview.classList.remove('hidden');
+            } else {
+                preview.classList.add('hidden');
+            }
+        });
+
+        // -------------------- LOGOUT --------------------
+        document.getElementById('logoutAdminBtn')?.addEventListener('click', () => {
+            window.location.href = 'login.html';
+        });
+
+        // -------------------- INIT --------------------
+        function initAdmin() {
+            loadUsers();
+            // Set up periodic refresh of user list (e.g., when new users sign up)
+            setInterval(loadUsers, 10000);
+            // Event listeners for sending
+            document.getElementById('sendBtn').addEventListener('click', sendMessage);
+            document.getElementById('messageInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+        }
+
+        // Start the auth flow
+        checkAuth();
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            if (unsubscribeMessages) unsubscribeMessages();
+            if (pollInterval) clearInterval(pollInterval);
+        });
+    </script>
+</body>
+</html>

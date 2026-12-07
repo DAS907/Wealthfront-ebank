@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Wealthfront-mobile | Withdraw Funds</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js">
+    </script>
+
+    <style>
+        * {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        body {
+            background: #f3f4f6;
+        }
+        .method-btn {
+            transition: all 0.2s;
+        }
+        .method-btn.active {
+            background-color: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        .custom-logo-svg {
+            transition: transform 0.2s ease;
+        }
+        .custom-logo-svg:hover {
+            transform: scale(1.02);
+        }
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-gray-200 fixed w-full z-30 top-0">
+        <div class="px-4 md:px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="custom-logo-svg w-8 h-8">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs>
+                        <circle cx="20" cy="20" r="20" fill="url(#logoGrad)"/>
+                        <ellipse cx="20" cy="20" rx="8" ry="12" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9"/>
+                        <ellipse cx="20" cy="20" rx="12" ry="8" stroke="white" stroke-width="1.5" fill="none" stroke-opacity="0.9"/>
+                        <line x1="20" y1="8" x2="20" y2="32" stroke="white" stroke-width="1.2" stroke-opacity="0.7"/>
+                        <line x1="8" y1="20" x2="32" y2="20" stroke="white" stroke-width="1.2" stroke-opacity="0.7"/>
+                        <rect x="15" y="17" width="10" height="8" rx="1" fill="white" fill-opacity="0.95"/>
+                        <rect x="18" y="12" width="4" height="5" fill="white" fill-opacity="0.95"/>
+                        <line x1="17" y1="18" x2="17" y2="24" stroke="#064E3B" stroke-width="0.8"/>
+                        <line x1="23" y1="18" x2="23" y2="24" stroke="#064E3B" stroke-width="0.8"/>
+                        <line x1="20" y1="18" x2="20" y2="24" stroke="#064E3B" stroke-width="0.8"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-xl text-gray-800">Wealthfront<span class="text-emerald-600">-mobile</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 bg-gray-100 rounded-full px-3 py-1.5">
+                    <i class="fas fa-user-circle text-emerald-600 text-xl"></i>
+                    <span id="userNameDisplay" class="text-sm font-medium text-gray-700">Loading...</span>
+                </div>
+                <button id="logoutBtn" class="text-sm text-red-500 hover:text-red-700"><i class="fas fa-sign-out-alt"></i> <span class="hidden md:inline">Logout</span></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-20 pb-8 px-4 md:px-6 max-w-4xl mx-auto">
+        <div class="bg-white rounded-2xl shadow-lg border overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-5 text-white">
+                <h1 class="text-2xl font-bold"><i class="fas fa-hand-holding-usd mr-2"></i>Withdraw Funds</h1>
+                <p class="text-emerald-100 text-sm mt-1">Fast and secure withdrawals</p>
+            </div>
+
+            <div class="p-6">
+                <!-- Available Balance -->
+                <div class="bg-gray-50 rounded-xl p-4 mb-6 text-center border">
+                    <p class="text-gray-500 text-sm">Available Balance</p>
+                    <p class="text-3xl font-bold text-gray-800" id="availableBalance">USD 0</p>
+                </div>
+
+                <!-- Select Method -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-3">Select Method</label>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <button type="button" data-method="PayPal" class="method-btn border rounded-xl py-2 px-3 text-sm font-medium hover:bg-gray-50 transition">PayPal</button>
+                        <button type="button" data-method="CashApp" class="method-btn border rounded-xl py-2 px-3 text-sm font-medium hover:bg-gray-50 transition">CashApp</button>
+                        <button type="button" data-method="GCash" class="method-btn border rounded-xl py-2 px-3 text-sm font-medium hover:bg-gray-50 transition">GCash</button>
+                        <button type="button" data-method="USA Bank" class="method-btn border rounded-xl py-2 px-3 text-sm font-medium hover:bg-gray-50 transition">USA Bank</button>
+                        <button type="button" data-method="Local Bank" class="method-btn border rounded-xl py-2 px-3 text-sm font-medium hover:bg-gray-50 transition">Local Bank</button>
+                        <button type="button" data-method="Crypto" class="method-btn border rounded-xl py-2 px-3 text-sm font-medium hover:bg-gray-50 transition">Crypto</button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Fields Container -->
+                <div id="dynamicFields" class="space-y-4 mb-6"></div>
+
+                <!-- Amount -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-medium mb-1">Amount (<span id="currencySymbol">USD</span>)</label>
+                    <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+
+                <!-- Description -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-medium mb-1">Description (optional)</label>
+                    <input type="text" id="description" placeholder="Withdrawal reason or note" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+
+                <button type="button" id="withdrawBtn" class="w-full bg-emerald-600 text-white font-semibold py-3 rounded-xl shadow-lg hover:bg-emerald-700 transition">
+                    Withdraw <span id="withdrawCurrencyLabel">USD</span> <span id="withdrawAmountDisplay">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VAT Code Modal -->
+    <div id="vatModal" class="fixed inset-0 z-[20000] flex items-center justify-center hidden modal-overlay">
+        <div class="bg-white rounded-2xl max-w-md w-full mx-4 p-6 shadow-2xl">
+            <div class="flex items-start gap-3">
+                <i class="fas fa-shield-alt text-amber-600 text-xl mt-1"></i>
+                <div class="flex-1">
+                    <p class="text-amber-800 font-medium">VAT is required.</p>
+                    <p class="text-amber-700 text-sm">Enter your Federal VAT code.</p>
+                    <div class="mt-3">
+                        <label class="block text-amber-800 text-sm font-medium mb-1">VAT Code:</label>
+                        <input type="text" id="modalVatCode" placeholder="e.g., VAT-123456" class="w-full border border-amber-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
+                        <p class="text-xs text-amber-600 mt-1">Security measures protect your funds.</p>
+                    </div>
+                    <div class="flex gap-3 mt-4">
+                        <button id="confirmVatBtn" class="flex-1 bg-emerald-600 text-white py-2 rounded-lg hover:bg-emerald-700 transition">Verify</button>
+                        <button id="cancelVatBtn" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Upgrade & KYC Required Modal (informational) -->
+    <div id="upgradeModal" class="fixed inset-0 z-[20000] flex items-center justify-center hidden modal-overlay">
+        <div class="bg-white rounded-2xl max-w-md w-full mx-4 p-6 shadow-2xl">
+            <div class="flex items-start gap-3">
+                <i class="fas fa-arrow-up text-indigo-600 text-xl mt-1"></i>
+                <div class="flex-1">
+                    <p class="text-indigo-800 font-medium text-lg">Account Upgrade &amp; KYC Required</p>
+                    <div class="mt-2 space-y-2 text-sm text-gray-600">
+                        <p>Before you can withdraw, your account must meet these requirements:</p>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><span class="font-medium text-indigo-700">Level 3</span> account</li>
+                            <li><span class="font-medium text-indigo-700">KYC Verification</span> (approved)</li>
+                        </ul>
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 mt-2 text-amber-800 text-xs">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Your account will be reviewed and upgraded after successful KYC verification.
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2">Current status: <span id="upgradeStatusDisplay" class="font-medium">Loading...</span></p>
+                    </div>
+                    <div class="mt-4">
+                        <button id="upgradeOkBtn" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BVT Code Modal -->
+    <div id="bvtCodeModal" class="fixed inset-0 z-[20000] flex items-center justify-center hidden modal-overlay">
+        <div class="bg-white rounded-2xl max-w-md w-full mx-4 p-6 shadow-2xl">
+            <div class="flex items-start gap-3">
+                <i class="fas fa-lock text-blue-600 text-xl mt-1"></i>
+                <div class="flex-1">
+                    <p class="text-blue-800 font-medium">BVT Code Required</p>
+                    <p class="text-blue-700 text-sm">Enter your Business Verification Token (BVT).</p>
+                    <div class="mt-3">
+                        <label class="block text-blue-800 text-sm font-medium mb-1">BVT Code:</label>
+                        <input type="text" id="modalBvtCode" placeholder="e.g., BVT-123456" class="w-full border border-blue-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p class="text-xs text-blue-600 mt-1">Security token required for withdrawal.</p>
+                    </div>
+                    <div class="flex gap-3 mt-4">
+                        <button id="confirmBvtBtn" class="flex-1 bg-emerald-600 text-white py-2 rounded-lg hover:bg-emerald-700 transition">Verify</button>
+                        <button id="cancelBvtBtn" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // -------------------- FIREBASE CONFIG --------------------
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyhJXJO3Ir7-sttb_pippKmlx8sN0TOpA",
+            authDomain: "nexabank-472c3.firebaseapp.com",
+            projectId: "nexabank-472c3",
+            storageBucket: "nexabank-472c3.firebasestorage.app",
+            messagingSenderId: "401793559266",
+            appId: "1:401793559266:web:66dec81ac33fd731ea4cbb"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let currentUser = null;
+        let selectedMethod = null;
+        let methodFieldsConfig = {
+            'PayPal': [
+                { id: 'paypalEmail', label: 'PayPal Email', type: 'email', placeholder: 'your@email.com', required: true },
+                { id: 'accountName', label: 'Account Name', type: 'text', placeholder: 'Full name on account', required: true }
+            ],
+            'CashApp': [
+                { id: 'cashTag', label: '$Cashtag', type: 'text', placeholder: '$username', required: true },
+                { id: 'accountName', label: 'Account Name', type: 'text', placeholder: 'Full name', required: true }
+            ],
+            'GCash': [
+                { id: 'gcashNumber', label: 'GCash Number', type: 'tel', placeholder: '09xx xxx xxxx', required: true },
+                { id: 'accountName', label: 'Account Name', type: 'text', placeholder: 'Full name', required: true }
+            ],
+            'USA Bank': [
+                { id: 'bankName', label: 'Bank Name', type: 'text', placeholder: 'Bank of America', required: true },
+                { id: 'routingNumber', label: 'Routing Number', type: 'text', placeholder: '9-digit routing number', required: true },
+                { id: 'accountName', label: 'Account Name', type: 'text', placeholder: 'Account holder name', required: true },
+                { id: 'accountNumber', label: 'Account Number', type: 'text', placeholder: 'Account number', required: true }
+            ],
+            'Local Bank': [
+                { id: 'bankName', label: 'Bank Name', type: 'text', placeholder: 'Local bank name', required: true },
+                { id: 'routingNumber', label: 'Routing / Sort Code', type: 'text', placeholder: 'Routing/Sort code', required: true },
+                { id: 'accountName', label: 'Account Name', type: 'text', placeholder: 'Account holder name', required: true },
+                { id: 'accountNumber', label: 'Account Number', type: 'text', placeholder: 'Account number', required: true }
+            ],
+            'Crypto': [
+                { id: 'walletAddress', label: 'Wallet Address', type: 'text', placeholder: 'BTC/ETH/USDT address', required: true },
+                { id: 'network', label: 'Network', type: 'text', placeholder: 'ERC20 / BEP20 / TRC20', required: true }
+            ]
+        };
+
+        // -------------------- SESSION & USER LOADING --------------------
+        function loadUserSession() {
+            const session = localStorage.getItem('nexabank_session');
+            if (session) {
+                try {
+                    const parsed = JSON.parse(session);
+                    if (parsed.loggedIn) currentUser = parsed;
+                } catch (e) {}
+            }
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            return true;
+        }
+
+        async function refreshUserProfile() {
+            if (!currentUser || !currentUser.email) return;
+            try {
+                const snapshot = await db.collection('users').where('email', '==', currentUser.email).get();
+                if (snapshot.empty) return;
+                const doc = snapshot.docs[0];
+                const data = doc.data();
+                currentUser.id = data.id;
+                currentUser.balance = typeof data.balance === 'number' ? data.balance : 0;
+                currentUser.currency = data.currency || 'USD';
+                currentUser.name = data.name;
+                currentUser.level = data.level || 1;
+                currentUser.kycStatus = data.kycStatus || 'pending';
+                currentUser.vatCode = data.vatCode || null;
+                currentUser.vatVerified = data.vatVerified || false;
+                currentUser.bvtCode = data.bvtCode || null;
+                currentUser.bvtVerified = data.bvtVerified || false;
+                updateUI();
+            } catch (e) {
+                console.error('Refresh error:', e);
+            }
+        }
+
+        async function loadUserProfile() {
+            if (!currentUser || !currentUser.email) {
+                alert('Session error. Please login again.');
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const snapshot = await db.collection('users').where('email', '==', currentUser.email).get();
+                if (snapshot.empty) {
+                    alert('User not found. Please login again.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                const doc = snapshot.docs[0];
+                const data = doc.data();
+                currentUser.id = data.id;
+                currentUser.balance = typeof data.balance === 'number' ? data.balance : 0;
+                currentUser.currency = data.currency || 'USD';
+                currentUser.name = data.name;
+                currentUser.level = data.level || 1;
+                currentUser.kycStatus = data.kycStatus || 'pending';
+                currentUser.vatCode = data.vatCode || null;
+                currentUser.vatVerified = data.vatVerified || false;
+                currentUser.bvtCode = data.bvtCode || null;
+                currentUser.bvtVerified = data.bvtVerified || false;
+                updateUI();
+            } catch (e) {
+                console.error('Load profile error:', e);
+                alert('Could not load your profile. Please refresh.');
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('userNameDisplay').innerText = currentUser.name || currentUser.email.split('@')[0];
+            const balanceAmount = currentUser.balance || 0;
+            document.getElementById('availableBalance').innerHTML = `${currentUser.currency || 'USD'} ${balanceAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('currencySymbol').innerText = currentUser.currency || 'USD';
+            document.getElementById('withdrawCurrencyLabel').innerText = currentUser.currency || 'USD';
+            const amountInput = document.getElementById('amount');
+            const withdrawSpan = document.getElementById('withdrawAmountDisplay');
+            if (amountInput && withdrawSpan) {
+                amountInput.oninput = () => {
+                    let val = parseFloat(amountInput.value) || 0;
+                    withdrawSpan.innerText = val.toFixed(2);
+                };
+            }
+            const statusDisplay = document.getElementById('upgradeStatusDisplay');
+            if (statusDisplay) {
+                const level = currentUser.level || 1;
+                const kyc = currentUser.kycStatus || 'pending';
+                const kycDisplay = kyc === 'approved' ? '✅ KYC Approved' : '⏳ KYC Pending';
+                statusDisplay.innerText = `Level ${level} | ${kycDisplay}`;
+            }
+        }
+
+        // -------------------- UI HELPERS --------------------
+        function renderDynamicFields(method) {
+            const container = document.getElementById('dynamicFields');
+            if (!method || !methodFieldsConfig[method]) {
+                container.innerHTML = '';
+                return;
+            }
+            const fields = methodFieldsConfig[method];
+            container.innerHTML = fields.map(field => `
+                <div>
+                    <label class="block text-gray-700 text-sm font-medium mb-1">${field.label} ${field.required ? '*' : ''}</label>
+                    <input type="${field.type}" id="${field.id}" placeholder="${field.placeholder}" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+            `).join('');
+        }
+
+        document.querySelectorAll('.method-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedMethod = btn.getAttribute('data-method');
+                renderDynamicFields(selectedMethod);
+            });
+        });
+
+        function getMethodDetails() {
+            if (!selectedMethod) return null;
+            const fields = methodFieldsConfig[selectedMethod];
+            if (!fields) return null;
+            const details = {};
+            for (const field of fields) {
+                const input = document.getElementById(field.id);
+                if (!input && field.required) return null;
+                if (input) {
+                    const value = input.value.trim();
+                    if (field.required && !value) return null;
+                    details[field.id] = value;
+                }
+            }
+            return details;
+        }
+
+        // -------------------- MODAL HELPERS --------------------
+        async function askForVatCode() {
+            return new Promise((resolve) => {
+                const vatModal = document.getElementById('vatModal');
+                const vatInput = document.getElementById('modalVatCode');
+                vatInput.value = '';
+                vatModal.classList.remove('hidden');
+                const confirmHandler = () => {
+                    const entered = vatInput.value.trim();
+                    if (!entered) {
+                        alert('Please enter your VAT code');
+                        return;
+                    }
+                    if (!currentUser.vatCode) {
+                        alert('No VAT code assigned. Contact support.');
+                        vatModal.classList.add('hidden');
+                        resolve(false);
+                        return;
+                    }
+                    if (entered.toLowerCase() !== currentUser.vatCode.toLowerCase()) {
+                        alert('Invalid VAT code');
+                        vatModal.classList.add('hidden');
+                        resolve(false);
+                        return;
+                    }
+                    db.collection('users').doc(currentUser.id).update({ vatVerified: true })
+                        .then(() => {
+                            currentUser.vatVerified = true;
+                            vatModal.classList.add('hidden');
+                            resolve(true);
+                        })
+                        .catch(err => {
+                            alert('Error updating VAT status. Try again.');
+                            vatModal.classList.add('hidden');
+                            resolve(false);
+                        });
+                };
+                const cancelHandler = () => {
+                    vatModal.classList.add('hidden');
+                    resolve(false);
+                };
+                const confirmBtn = document.getElementById('confirmVatBtn');
+                const cancelBtn = document.getElementById('cancelVatBtn');
+                confirmBtn.replaceWith(confirmBtn.cloneNode(true));
+                cancelBtn.replaceWith(cancelBtn.cloneNode(true));
+                document.getElementById('confirmVatBtn').addEventListener('click', confirmHandler);
+                document.getElementById('cancelVatBtn').addEventListener('click', cancelHandler);
+            });
+        }
+
+        // Returns true if level>=3 and KYC approved; otherwise shows modal and returns false.
+        async function checkUpgradeAndKyc() {
+            return new Promise((resolve) => {
+                const level = currentUser.level || 1;
+                const kyc = currentUser.kycStatus || 'pending';
+                if (level >= 3 && kyc === 'approved') {
+                    resolve(true);
+                    return;
+                }
+                // Show modal with current status
+                const statusDisplay = document.getElementById('upgradeStatusDisplay');
+                if (statusDisplay) {
+                    const kycDisplay = kyc === 'approved' ? '✅ KYC Approved' : '⏳ KYC Pending';
+                    statusDisplay.innerText = `Level ${level} | ${kycDisplay}`;
+                }
+                const upgradeModal = document.getElementById('upgradeModal');
+                upgradeModal.classList.remove('hidden');
+                const okHandler = () => {
+                    upgradeModal.classList.add('hidden');
+                    resolve(false);
+                };
+                const okBtn = document.getElementById('upgradeOkBtn');
+                okBtn.replaceWith(okBtn.cloneNode(true));
+                document.getElementById('upgradeOkBtn').addEventListener('click', okHandler);
+            });
+        }
+
+        async function askForBvtCode() {
+            return new Promise((resolve) => {
+                const bvtModal = document.getElementById('bvtCodeModal');
+                const bvtInput = document.getElementById('modalBvtCode');
+                bvtInput.value = '';
+                bvtModal.classList.remove('hidden');
+                const confirmHandler = () => {
+                    const entered = bvtInput.value.trim();
+                    if (!entered) {
+                        alert('Please enter your BVT code');
+                        return;
+                    }
+                    if (!currentUser.bvtCode) {
+                        alert('No BVT code assigned. Contact support.');
+                        bvtModal.classList.add('hidden');
+                        resolve(false);
+                        return;
+                    }
+                    if (entered.toLowerCase() !== currentUser.bvtCode.toLowerCase()) {
+                        alert('Invalid BVT code');
+                        bvtModal.classList.add('hidden');
+                        resolve(false);
+                        return;
+                    }
+                    db.collection('users').doc(currentUser.id).update({ bvtVerified: true })
+                        .then(() => {
+                            currentUser.bvtVerified = true;
+                            bvtModal.classList.add('hidden');
+                            resolve(true);
+                        })
+                        .catch(err => {
+                            alert('Error updating BVT status. Try again.');
+                            bvtModal.classList.add('hidden');
+                            resolve(false);
+                        });
+                };
+                const cancelHandler = () => {
+                    bvtModal.classList.add('hidden');
+                    resolve(false);
+                };
+                const confirmBtn = document.getElementById('confirmBvtBtn');
+                const cancelBtn = document.getElementById('cancelBvtBtn');
+                confirmBtn.replaceWith(confirmBtn.cloneNode(true));
+                cancelBtn.replaceWith(cancelBtn.cloneNode(true));
+                document.getElementById('confirmBvtBtn').addEventListener('click', confirmHandler);
+                document.getElementById('cancelBvtBtn').addEventListener('click', cancelHandler);
+            });
+        }
+
+        // -------------------- WITHDRAWAL SUBMISSION --------------------
+        document.getElementById('withdrawBtn').addEventListener('click', async () => {
+            if (!selectedMethod) {
+                alert('Please select a withdrawal method');
+                return;
+            }
+            const amount = parseFloat(document.getElementById('amount').value);
+            if (isNaN(amount) || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            if (amount > currentUser.balance) {
+                alert('Insufficient balance');
+                return;
+            }
+            const methodDetails = getMethodDetails();
+            if (!methodDetails) {
+                alert('Please fill in all required fields for the selected method');
+                return;
+            }
+
+            await refreshUserProfile();
+
+            // 1. VAT
+            if (!currentUser.vatVerified) {
+                const vatOk = await askForVatCode();
+                if (!vatOk) return;
+            }
+
+            // 2. Account Level & KYC check (stops if not met)
+            const upgradeOk = await checkUpgradeAndKyc();
+            if (!upgradeOk) return; // modal shown, user clicked OK, flow stops
+
+            // 3. BVT verification
+            if (!currentUser.bvtVerified) {
+                const bvtOk = await askForBvtCode();
+                if (!bvtOk) return;
+            }
+
+            // 4. Submit withdrawal
+            const description = document.getElementById('description').value.trim();
+            const withdrawalRequest = {
+                userId: currentUser.id,
+                userName: currentUser.name,
+                method: selectedMethod,
+                amount: amount,
+                methodDetails: methodDetails,
+                description: description || 'No description',
+                status: 'pending',
+                requestedAt: new Date().toISOString(),
+                currency: currentUser.currency || 'USD'
+            };
+
+            try {
+                await db.collection('withdrawals').add(withdrawalRequest);
+                const newBalance = currentUser.balance - amount;
+                await db.collection('users').doc(currentUser.id).update({ balance: newBalance });
+                currentUser.balance = newBalance;
+
+                await db.collection('transactions').add({
+                    userId: currentUser.id,
+                    type: `Withdrawal via ${selectedMethod} (Pending)`,
+                    amount: -amount,
+                    currency: currentUser.currency || 'USD',
+                    date: new Date().toISOString(),
+                    description: description || `Withdrawal to ${selectedMethod}`
+                });
+
+                document.getElementById('amount').value = '';
+                document.getElementById('description').value = '';
+                document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+                selectedMethod = null;
+                document.getElementById('dynamicFields').innerHTML = '';
+                document.getElementById('withdrawAmountDisplay').innerText = '0';
+                updateUI();
+
+                setTimeout(() => {
+                    if (confirm('Withdrawal request submitted. Return to dashboard?')) {
+                        window.location.href = 'account.html';
+                    }
+                }, 500);
+            } catch (error) {
+                console.error('Withdrawal error:', error);
+                alert('Something went wrong. Please try again.');
+            }
+        });
+
+        document.getElementById('logoutBtn')?.addEventListener('click', () => {
+            localStorage.removeItem('nexabank_session');
+            localStorage.removeItem('nexabank_user');
+            window.location.href = 'login.html';
+        });
+
+        // -------------------- INIT --------------------
+        if (loadUserSession()) {
+            loadUserProfile();
+            setInterval(refreshUserProfile, 3000);
+        }
+    </script>
+</body>
+</html>
